@@ -1,0 +1,2630 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HandTrack Studio v2.5 — AI Hand Tracking, Air Synth & Interactive FX</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#070b14',
+              panel: '#0f172a',
+              card: '#141e33',
+              border: '#22304d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070b14; }
+    ::-webkit-scrollbar-thumb { background: #243252; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #364b7a; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e2942;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #22d3ee;
+      cursor: pointer;
+      border: 2px solid #070b14;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.7);
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.82); }
+    }
+    .animate-live { animation: livePulse 1.5s ease-in-out infinite; }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+  </style>
+</head>
+
+<body class="bg-studio-bg text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER & MODE SWITCHER BAR                                        -->
+  <!-- ===================================================================== -->
+  <header class="border-b border-studio-border glass-panel sticky top-0 z-30">
+    <div class="max-w-[1720px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 via-sky-500 to-violet-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+          <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" />
+            <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" />
+            <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" />
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white flex items-center gap-2">
+            HandTrack Studio
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-gradient-to-r from-cyan-500/20 to-violet-500/20 text-cyan-300 border border-cyan-500/30">
+              v2.5 RC
+            </span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Pills -->
+      <nav id="modeSwitcher" class="flex items-center gap-1 p-1 rounded-xl bg-slate-950/85 border border-studio-border order-3 lg:order-2 w-full lg:w-auto overflow-x-auto">
+        <button data-mode="fx" type="button" class="mode-tab flex-1 lg:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-gradient-to-r from-cyan-500/25 to-violet-500/25 text-cyan-200 border border-cyan-400/40 cursor-pointer">
+          <span>✦</span> Studio FX
+        </button>
+        <button data-mode="canvas" type="button" class="mode-tab flex-1 lg:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer">
+          <span>✎</span> Air Canvas Pro
+        </button>
+        <button data-mode="synth" type="button" class="mode-tab flex-1 lg:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer">
+          <span>♫</span> Air Synth
+        </button>
+        <button data-mode="slicer" type="button" class="mode-tab flex-1 lg:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer">
+          <span>⚡</span> Neon Slicer
+        </button>
+      </nav>
+
+      <!-- Global Actions -->
+      <div class="flex items-center gap-2 order-2 lg:order-3">
+        <button id="demoToggleBtn" type="button"
+          class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold border border-violet-500/40 bg-violet-500/15 text-violet-200 hover:bg-violet-500/25 transition flex items-center gap-1.5 cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+          <span id="demoBtnLabel">Demo Active</span>
+        </button>
+
+        <button id="cameraBtn" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m22 8-6 4 6 4V8Z" />
+            <rect width="14" height="12" x="2" y="6" rx="2" ry="2" />
+          </svg>
+          <span id="cameraBtnText">Start Camera</span>
+        </button>
+
+        <button id="toggleSidebarBtn" type="button" title="Toggle Controls Panel"
+          class="lg:hidden p-1.5 rounded-lg border border-studio-border bg-studio-card text-slate-300 hover:text-white cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE                                                        -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-[1720px] w-full mx-auto p-3 sm:p-4 flex flex-col lg:flex-row gap-4">
+
+    <!-- LEFT / CENTER CANVAS STAGE -->
+    <section class="flex-1 flex flex-col gap-3 min-w-0">
+
+      <!-- Local file:// Protocol Warning Banner -->
+      <div id="fileProtocolBanner" class="hidden rounded-xl border border-amber-500/40 bg-amber-950/40 px-4 py-2.5 text-xs text-amber-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-amber-400 text-base">⚠</span>
+          <span>Opened via <code class="font-mono text-amber-300">file://</code> — browsers require <strong>HTTPS</strong> (Render / GitHub Pages) or <strong>localhost</strong> for webcam access. <strong>Demo Mode</strong> works fully offline!</span>
+        </div>
+        <button id="dismissFileBannerBtn" type="button" class="text-amber-300 hover:text-white font-semibold px-2 py-1 rounded hover:bg-amber-500/20 cursor-pointer shrink-0">OK</button>
+      </div>
+
+      <!-- Error Notice Banner -->
+      <div id="errorBanner" class="hidden rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-3 text-sm text-rose-200 flex items-start gap-3">
+        <svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <div class="flex-1">
+          <p id="errorTitle" class="font-semibold text-rose-100">Camera unavailable</p>
+          <p id="errorMessage" class="text-xs text-rose-200/90 mt-0.5 leading-relaxed"></p>
+        </div>
+        <button id="dismissErrorBtn" type="button" class="text-rose-300 hover:text-white text-xs font-medium px-2 py-1 rounded hover:bg-rose-500/20 cursor-pointer">Dismiss</button>
+      </div>
+
+      <!-- 16:9 Canvas Stage -->
+      <div id="stageContainer" class="relative w-full aspect-video bg-[#04060c] rounded-2xl border border-studio-border overflow-hidden shadow-2xl shadow-black/70 flex items-center justify-center select-none">
+        <video id="webcamVideo" playsinline autoplay muted class="hidden"></video>
+        <canvas id="outputCanvas" class="w-full h-full block touch-none"></canvas>
+
+        <!-- Top-Left Status & Recording Indicators -->
+        <div class="absolute top-3 left-3 flex flex-wrap items-center gap-2 pointer-events-none z-10">
+          <div class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-slate-700/70 text-[11px] font-semibold text-slate-200 shadow-lg">
+            <span id="modeDot" class="w-2 h-2 rounded-full bg-violet-400 animate-live"></span>
+            <span id="modeText">2-HAND DEMO</span>
+          </div>
+
+          <div id="hudFpsBadge" class="px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-slate-700/70 text-[11px] font-mono text-cyan-300 shadow-lg">
+            60 FPS
+          </div>
+
+          <!-- Pulsing REC Indicator -->
+          <div id="recIndicator" class="hidden flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-950/90 border border-rose-500/60 text-[11px] font-mono font-bold text-rose-200 shadow-lg">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+            <span>REC <span id="recTimer">00:00</span></span>
+          </div>
+
+          <!-- Replay Active Indicator -->
+          <div id="replayIndicator" class="hidden flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-950/90 border border-amber-500/60 text-[11px] font-mono font-bold text-amber-200 shadow-lg">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-live"></span>
+            <span>REPLAY LOOP</span>
+          </div>
+        </div>
+
+        <!-- Top-Right Live Telemetry HUD Overlay -->
+        <div id="hudOverlay" class="absolute top-3 right-3 flex flex-col items-end gap-1.5 pointer-events-none z-10">
+          <div id="gesturePills" class="flex flex-col items-end gap-1"></div>
+        </div>
+
+        <!-- Neon Slicer Game Overlay -->
+        <div id="slicerOverlay" class="hidden absolute inset-0 bg-slate-950/75 backdrop-blur-xs z-20 flex flex-col items-center justify-center p-6 text-center">
+          <div class="max-w-sm w-full rounded-2xl bg-studio-panel/95 border border-cyan-500/30 p-6 shadow-2xl space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-mono font-semibold">
+              ⚡ NEON SLICER ARCADE
+            </div>
+            <h2 id="slicerOverlayTitle" class="text-2xl font-extrabold text-white tracking-tight">Slice the Neon Orbs</h2>
+            <p id="slicerOverlayDesc" class="text-xs text-slate-300 leading-relaxed">
+              Swipe your <strong>index fingertip</strong> (or mouse in Demo Mode) to slice glowing orbs and golden bonus stars. Avoid red hazard mines!
+            </p>
+            <div id="slicerScoreSummary" class="hidden grid grid-cols-2 gap-2 pt-1">
+              <div class="rounded-xl bg-studio-card border border-studio-border p-2.5">
+                <div class="text-[10px] uppercase text-slate-400 font-mono">Final Score</div>
+                <div id="slicerFinalScore" class="text-xl font-bold font-mono text-cyan-300">0</div>
+              </div>
+              <div class="rounded-xl bg-studio-card border border-studio-border p-2.5">
+                <div class="text-[10px] uppercase text-slate-400 font-mono">High Score</div>
+                <div id="slicerBestScore" class="text-xl font-bold font-mono text-amber-300">0</div>
+              </div>
+            </div>
+            <button id="startSlicerBtn" type="button"
+              class="w-full py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-cyan-400 to-violet-500 hover:from-cyan-300 hover:to-violet-400 text-slate-950 shadow-lg shadow-cyan-500/25 transition cursor-pointer">
+              Start Game
+            </button>
+          </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm z-30 flex flex-col items-center justify-center gap-3 p-6 text-center">
+          <div class="w-11 h-11 rounded-full border-4 border-slate-700 border-t-cyan-400 animate-spin"></div>
+          <div>
+            <p id="loadingTitle" class="text-sm font-semibold text-white">Loading MediaPipe Hand Landmarker...</p>
+            <p id="loadingSubtitle" class="text-xs text-slate-400 mt-1">Initializing WASM runtime &amp; 21-point neural model</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Demo Controls Bar -->
+      <div id="demoPoseBar" class="rounded-xl border border-violet-500/30 bg-violet-950/20 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="twoHandDemoToggle" type="checkbox" checked class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-700 peer-checked:bg-cyan-500 rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+            <span class="text-xs font-semibold text-cyan-200">2-Hand Demo</span>
+          </label>
+          <span class="text-[11px] text-slate-400 hidden xl:inline">Move pointer to control • Hold click to pinch • Keys 1–4 tap Synth fingers</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-pose="wave" class="demo-pose-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-violet-500 text-white transition cursor-pointer">Wave</button>
+          <button data-pose="open" class="demo-pose-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-studio-card text-slate-300 hover:bg-slate-800 border border-studio-border transition cursor-pointer">Open Palm</button>
+          <button data-pose="pinch" class="demo-pose-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-studio-card text-slate-300 hover:bg-slate-800 border border-studio-border transition cursor-pointer">Pinch</button>
+          <button data-pose="fist" class="demo-pose-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-studio-card text-slate-300 hover:bg-slate-800 border border-studio-border transition cursor-pointer">Fist</button>
+          <button data-pose="peace" class="demo-pose-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-studio-card text-slate-300 hover:bg-slate-800 border border-studio-border transition cursor-pointer">Peace</button>
+          <button data-pose="thumbsup" class="demo-pose-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-studio-card text-slate-300 hover:bg-slate-800 border border-studio-border transition cursor-pointer">Thumbs Up</button>
+          <button data-pose="rock" class="demo-pose-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-studio-card text-slate-300 hover:bg-slate-800 border border-studio-border transition cursor-pointer">Rock On</button>
+        </div>
+      </div>
+
+      <!-- Compact Telemetry Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="rounded-xl bg-studio-panel/90 border border-studio-border px-3 py-2.5">
+          <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+            <span>Hands</span>
+            <span id="statDelegate" class="font-mono text-cyan-400">DEMO</span>
+          </div>
+          <div id="statHands" class="text-lg font-bold font-mono text-white mt-0.5">0</div>
+        </div>
+        <div class="rounded-xl bg-studio-panel/90 border border-studio-border px-3 py-2.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Fingers Raised</div>
+          <div class="mt-0.5 flex items-baseline gap-1">
+            <span id="statFingers" class="text-lg font-bold font-mono text-emerald-400">0</span>
+            <span class="text-xs font-mono text-slate-500">/ 10</span>
+          </div>
+        </div>
+        <div class="rounded-xl bg-studio-panel/90 border border-studio-border px-3 py-2.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Handedness</div>
+          <div id="statHandedness" class="text-xs font-semibold font-mono text-sky-300 mt-1.5 truncate">—</div>
+        </div>
+        <div class="rounded-xl bg-studio-panel/90 border border-studio-border px-3 py-2.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Active Mode</div>
+          <div id="statActiveMode" class="text-xs font-semibold font-mono text-violet-300 mt-1.5 truncate">Studio FX</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- RIGHT-HAND CONTROL PANEL (COLLAPSIBLE ON MOBILE)                    -->
+    <!-- =================================================================== -->
+    <aside id="controlSidebar" class="w-full lg:w-[355px] xl:w-[375px] shrink-0 flex flex-col gap-3.5">
+
+      <!-- CONTEXTUAL MODE SETTINGS CARD -->
+      <div class="rounded-2xl glass-panel border border-cyan-500/30 p-4 flex flex-col gap-3.5 shadow-lg shadow-cyan-950/20">
+
+        <!-- 1. Studio FX Settings -->
+        <div id="panel-fx" class="mode-panel space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-300">✦ Studio FX Controls</h2>
+            <span class="text-[10px] font-mono text-slate-400">2-Hand Ready</span>
+          </div>
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <div>
+              <span class="text-xs font-medium text-slate-200 block">Two-Hand Palm Energy Core</span>
+              <span class="text-[10px] text-slate-400">Plasma orb &amp; arcs between palms</span>
+            </div>
+            <input id="energyOrbToggle" type="checkbox" checked class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-700 peer-checked:bg-cyan-500 rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4 shrink-0"></div>
+          </label>
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <div>
+              <span class="text-xs font-medium text-slate-200 block">3D Depth Scaling</span>
+              <span class="text-[10px] text-slate-400">Scale thickness &amp; glow by Z-depth</span>
+            </div>
+            <input id="depthScaleToggle" type="checkbox" checked class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-700 peer-checked:bg-cyan-500 rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4 shrink-0"></div>
+          </label>
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <div>
+              <span class="text-xs font-medium text-slate-200 block">Gesture Particle Bursts</span>
+              <span class="text-[10px] text-slate-400">Sparks &amp; shockwaves on pinch</span>
+            </div>
+            <input id="particlesToggle" type="checkbox" checked class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-700 peer-checked:bg-violet-500 rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4 shrink-0"></div>
+          </label>
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <div>
+              <span class="text-xs font-medium text-slate-200 block">Fingertip Neon Trails</span>
+              <span class="text-[10px] text-slate-400">Smooth fading motion ribbons</span>
+            </div>
+            <input id="trailsToggle" type="checkbox" checked class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-700 peer-checked:bg-violet-500 rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4 shrink-0"></div>
+          </label>
+        </div>
+
+        <!-- 2. Air Canvas Pro Settings -->
+        <div id="panel-canvas" class="mode-panel hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-300">✎ Air Canvas Pro</h2>
+            <span class="text-[10px] font-mono text-emerald-400">Touchless UI</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            Hover your <strong>index fingertip</strong> over the top toolbar to select colors/sizes. <strong>Pinch</strong> to draw smooth curves, <strong>Open Palm</strong> to erase, or hold a <strong>Fist (1s)</strong> to clear.
+          </p>
+          <div class="pt-2 border-t border-studio-border space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-200">Export Artwork Only</span>
+              <select id="exportBgSelect" class="bg-studio-card border border-studio-border rounded-lg text-[11px] text-slate-200 px-2 py-1 outline-none">
+                <option value="transparent">Transparent PNG</option>
+                <option value="dark">Dark Background</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="exportArtBtn" type="button" class="py-2 rounded-lg text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/40 transition cursor-pointer">
+                Download Art
+              </button>
+              <button id="clearCanvasBtn" type="button" class="py-2 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition cursor-pointer">
+                Clear Layer
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Overhauled Air Synth Settings -->
+        <div id="panel-synth" class="mode-panel hidden space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-300">♫ Air Synth Pro</h2>
+            <button id="audioBadgeBtn" type="button" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition cursor-pointer">
+              Click to Enable Audio
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <select id="synthScaleSelect" class="bg-studio-card border border-studio-border rounded-lg text-xs text-slate-100 px-2 py-1.5 outline-none">
+              <option value="cyber">Cyber Synth</option>
+              <option value="pentatonic">Pentatonic Bell</option>
+              <option value="lofi">Lo-Fi Chords</option>
+            </select>
+            <button id="testAudioBtn" type="button" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/40 transition cursor-pointer">
+              ▶ Test Audio
+            </button>
+          </div>
+
+          <!-- Sub-Mode Toggles -->
+          <div class="space-y-2 pt-1.5 border-t border-studio-border">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-xs text-slate-200">Finger Tap (Thumb + I/M/R/P)</span>
+              <input id="fingerTapToggle" type="checkbox" checked class="sr-only peer" />
+              <div class="w-9 h-5 bg-slate-700 peer-checked:bg-cyan-500 rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-xs text-slate-200">Air Piano Keys (8 Neon Keys)</span>
+              <input id="airPianoToggle" type="checkbox" class="sr-only peer" />
+              <div class="w-9 h-5 bg-slate-700 peer-checked:bg-violet-500 rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-xs text-slate-200">Theremin Mode (Y=Pitch, X=Filter)</span>
+              <input id="thereminToggle" type="checkbox" class="sr-only peer" />
+              <div class="w-9 h-5 bg-slate-700 peer-checked:bg-emerald-500 rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+            </label>
+          </div>
+
+          <!-- Tap Sensitivity Slider -->
+          <div class="pt-1.5 border-t border-studio-border">
+            <div class="flex items-center justify-between mb-1">
+              <label for="tapSensSlider" class="text-[11px] text-slate-300 font-medium">Tap Sensitivity (Threshold)</label>
+              <span id="tapSensValue" class="text-[11px] font-mono text-cyan-400">0.34</span>
+            </div>
+            <input id="tapSensSlider" type="range" min="20" max="50" value="34" class="w-full" />
+          </div>
+
+          <!-- Live Finger Proximity Meter (4 clickable bars) -->
+          <div class="pt-1.5 border-t border-studio-border space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+              <span>Live Finger Proximity</span>
+              <span class="font-mono text-slate-500">Click or Keys 1–4</span>
+            </div>
+            <div id="proximityMeters" class="space-y-1.5">
+              <!-- Populated & updated live by JS -->
+              <button data-finger="0" type="button" class="prox-row w-full text-left group cursor-pointer">
+                <div class="flex justify-between text-[11px] mb-0.5">
+                  <span class="font-semibold text-cyan-300">1. Index <span id="noteLbl0" class="font-mono text-slate-400">D4</span></span>
+                  <span id="proxVal0" class="font-mono text-[10px] text-slate-400">—</span>
+                </div>
+                <div class="relative h-2.5 rounded-full bg-slate-900 border border-studio-border overflow-hidden">
+                  <div id="proxBar0" class="h-full bg-cyan-400 transition-all duration-75" style="width: 0%"></div>
+                  <div class="prox-thresh absolute top-0 bottom-0 w-0.5 bg-white/90 z-10" style="left: 66%"></div>
+                </div>
+              </button>
+
+              <button data-finger="1" type="button" class="prox-row w-full text-left group cursor-pointer">
+                <div class="flex justify-between text-[11px] mb-0.5">
+                  <span class="font-semibold text-violet-300">2. Middle <span id="noteLbl1" class="font-mono text-slate-400">F4</span></span>
+                  <span id="proxVal1" class="font-mono text-[10px] text-slate-400">—</span>
+                </div>
+                <div class="relative h-2.5 rounded-full bg-slate-900 border border-studio-border overflow-hidden">
+                  <div id="proxBar1" class="h-full bg-violet-400 transition-all duration-75" style="width: 0%"></div>
+                  <div class="prox-thresh absolute top-0 bottom-0 w-0.5 bg-white/90 z-10" style="left: 66%"></div>
+                </div>
+              </button>
+
+              <button data-finger="2" type="button" class="prox-row w-full text-left group cursor-pointer">
+                <div class="flex justify-between text-[11px] mb-0.5">
+                  <span class="font-semibold text-rose-300">3. Ring <span id="noteLbl2" class="font-mono text-slate-400">A4</span></span>
+                  <span id="proxVal2" class="font-mono text-[10px] text-slate-400">—</span>
+                </div>
+                <div class="relative h-2.5 rounded-full bg-slate-900 border border-studio-border overflow-hidden">
+                  <div id="proxBar2" class="h-full bg-rose-400 transition-all duration-75" style="width: 0%"></div>
+                  <div class="prox-thresh absolute top-0 bottom-0 w-0.5 bg-white/90 z-10" style="left: 66%"></div>
+                </div>
+              </button>
+
+              <button data-finger="3" type="button" class="prox-row w-full text-left group cursor-pointer">
+                <div class="flex justify-between text-[11px] mb-0.5">
+                  <span class="font-semibold text-amber-300">4. Pinky <span id="noteLbl3" class="font-mono text-slate-400">C5</span></span>
+                  <span id="proxVal3" class="font-mono text-[10px] text-slate-400">—</span>
+                </div>
+                <div class="relative h-2.5 rounded-full bg-slate-900 border border-studio-border overflow-hidden">
+                  <div id="proxBar3" class="h-full bg-amber-400 transition-all duration-75" style="width: 0%"></div>
+                  <div class="prox-thresh absolute top-0 bottom-0 w-0.5 bg-white/90 z-10" style="left: 66%"></div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Neon Slicer Settings -->
+        <div id="panel-slicer" class="mode-panel hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-300">⚡ Neon Slicer</h2>
+            <span class="text-[10px] font-mono text-amber-300">Best: <span id="sidebarBestScore">0</span></span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-studio-card border border-studio-border p-2">
+              <div class="text-[10px] text-slate-400 font-mono">SCORE</div>
+              <div id="sidebarSlicerScore" class="text-base font-bold font-mono text-cyan-300">0</div>
+            </div>
+            <div class="rounded-xl bg-studio-card border border-studio-border p-2">
+              <div class="text-[10px] text-slate-400 font-mono">COMBO</div>
+              <div id="sidebarSlicerCombo" class="text-base font-bold font-mono text-violet-300">x1</div>
+            </div>
+            <div class="rounded-xl bg-studio-card border border-studio-border p-2">
+              <div class="text-[10px] text-slate-400 font-mono">LIVES</div>
+              <div id="sidebarSlicerLives" class="text-base font-bold font-mono text-rose-400">♥♥♥</div>
+            </div>
+          </div>
+          <button id="sidebarRestartSlicerBtn" type="button" class="w-full py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/40 transition cursor-pointer">
+            Restart Arcade Run
+          </button>
+        </div>
+      </div>
+
+      <!-- VISUAL STYLE & TRACKING CONTROLS -->
+      <div class="rounded-2xl glass-panel border border-studio-border p-4 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Visual Style &amp; Tracking</h2>
+          <span class="text-[10px] font-mono text-slate-500">4 Presets</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button data-style="classic" type="button" class="style-btn text-left p-2 rounded-xl border border-studio-border bg-studio-card hover:border-slate-500 transition cursor-pointer">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#00ff66] ring-2 ring-[#ff3355]"></span>
+              <span class="text-xs font-semibold text-white">Classic</span>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-0.5">Green lines, red dots</p>
+          </button>
+
+          <button data-style="neon" type="button" class="style-btn text-left p-2 rounded-xl border border-cyan-400/60 bg-cyan-500/10 transition cursor-pointer">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
+              <span class="text-xs font-semibold text-white">Cyber Neon</span>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-0.5">Cyan &amp; magenta glow</p>
+          </button>
+
+          <button data-style="fingers" type="button" class="style-btn text-left p-2 rounded-xl border border-studio-border bg-studio-card hover:border-slate-500 transition cursor-pointer">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-amber-400 via-emerald-400 to-violet-500"></span>
+              <span class="text-xs font-semibold text-white">Color Fingers</span>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-0.5">Unique color/finger</p>
+          </button>
+
+          <button data-style="wireframe" type="button" class="style-btn text-left p-2 rounded-xl border border-studio-border bg-studio-card hover:border-slate-500 transition cursor-pointer">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full border-2 border-amber-400 bg-white"></span>
+              <span class="text-xs font-semibold text-white">Wireframe HUD</span>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-0.5">White/amber reticles</p>
+          </button>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-studio-border">
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-xs text-slate-200">Skeleton-Only Dark Mode</span>
+            <input id="darkModeToggle" type="checkbox" class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-700 peer-checked:bg-cyan-500 rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+          </label>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-xs text-slate-200">Mirror Camera</span>
+            <input id="mirrorToggle" type="checkbox" checked class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-700 peer-checked:bg-emerald-500 rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+          </label>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-xs text-slate-200">Joint Index Labels (0–20)</span>
+            <input id="indicesToggle" type="checkbox" class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-700 peer-checked:bg-cyan-500 rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+          </label>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-xs text-slate-200">Live Telemetry HUD</span>
+            <input id="hudToggle" type="checkbox" checked class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-700 peer-checked:bg-cyan-500 rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+          </label>
+        </div>
+
+        <div class="pt-2 border-t border-studio-border">
+          <div class="flex items-center justify-between mb-1">
+            <label for="smoothingSlider" class="text-xs text-slate-200">Motion Smoothing (EMA)</label>
+            <span id="smoothingValue" class="text-xs font-mono text-cyan-400">35%</span>
+          </div>
+          <input id="smoothingSlider" type="range" min="10" max="85" value="35" class="w-full" />
+        </div>
+      </div>
+
+      <!-- MOTION RECORDER, VIDEO EXPORT & SKELETON REPLAY -->
+      <div class="rounded-2xl glass-panel border border-studio-border p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Recorder &amp; Replay</h2>
+          <span id="replayFramesBadge" class="text-[10px] font-mono text-slate-500">0 frames</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="recordVideoBtn" type="button" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <span id="recordVideoLabel">Record Video</span>
+          </button>
+          <button id="snapshotBtn" type="button" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-studio-card hover:bg-slate-800 text-slate-200 border border-studio-border transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>📷</span> Snapshot PNG
+          </button>
+        </div>
+
+        <div class="pt-2 border-t border-studio-border space-y-2">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-slate-300 font-medium">15s Skeleton Replay</span>
+            <span id="skelRecTimer" class="font-mono text-amber-300">0.0s</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="recordSkelBtn" type="button" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition cursor-pointer">
+              Capture Motion
+            </button>
+            <button id="playReplayBtn" type="button" disabled class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-studio-card text-slate-500 border border-studio-border transition disabled:opacity-50 cursor-pointer">
+              Play Replay
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="px-4 py-2.5 rounded-xl bg-slate-900/95 border border-cyan-500/40 text-xs font-medium text-slate-100 shadow-2xl flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+      <span id="toastMessage">Ready</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN APPLICATION SCRIPT (ES MODULE)                                   -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import {
+      FilesetResolver,
+      HandLandmarker
+    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+    // =========================================================================
+    // 1. CONSTANTS & TOPOLOGY
+    // =========================================================================
+    const HAND_CONNECTIONS = [
+      [0,1],[1,2],[2,3],[3,4],
+      [0,5],[5,6],[6,7],[7,8],
+      [0,9],[9,10],[10,11],[11,12],
+      [0,13],[13,14],[14,15],[15,16],
+      [0,17],[17,18],[18,19],[19,20],
+      [5,9],[9,13],[13,17]
+    ];
+    const FINGERTIPS = [4, 8, 12, 16, 20];
+    const TAP_FINGER_TIPS = [8, 12, 16, 20]; // Index, Middle, Ring, Pinky
+    const TAP_FINGER_INITIALS = ["I", "M", "R", "P"];
+    const ANATOMICAL_MULTIPLIERS = [1.0, 1.0, 0.92, 0.86]; // Makes Ring & Pinky trigger effortlessly
+
+    const FINGER_COLORS = {
+      thumb: "#f59e0b",
+      index: "#06b6d4",
+      middle: "#22c55e",
+      ring: "#a855f7",
+      pinky: "#fb7185",
+      palm: "#f8fafc"
+    };
+
+    const AIR_CANVAS_COLORS = [
+      { name: "Cyan", hex: "#22d3ee" },
+      { name: "Magenta", hex: "#f43f5e" },
+      { name: "Lime", hex: "#4ade80" },
+      { name: "Amber", hex: "#fbbf24" },
+      { name: "Blue", hex: "#3b82f6" },
+      { name: "White", hex: "#ffffff" }
+    ];
+
+    const AIR_BRUSH_SIZES = [
+      { label: "S", size: 4 },
+      { label: "M", size: 9 },
+      { label: "L", size: 16 }
+    ];
+
+    const SYNTH_SCALES = {
+      cyber: {
+        name: "Cyber Synth",
+        wave: "sawtooth",
+        notes: [
+          { label: "D4", freqs: [293.66], color: "#22d3ee" },
+          { label: "F4", freqs: [349.23], color: "#a855f7" },
+          { label: "A4", freqs: [440.00], color: "#f43f5e" },
+          { label: "C5", freqs: [523.25], color: "#fbbf24" }
+        ]
+      },
+      pentatonic: {
+        name: "Pentatonic Bell",
+        wave: "triangle",
+        notes: [
+          { label: "C4", freqs: [261.63], color: "#22d3ee" },
+          { label: "D4", freqs: [293.66], color: "#a855f7" },
+          { label: "E4", freqs: [329.63], color: "#f43f5e" },
+          { label: "G4", freqs: [392.00], color: "#fbbf24" }
+        ]
+      },
+      lofi: {
+        name: "Lo-Fi Chords",
+        wave: "sine",
+        notes: [
+          { label: "Dm9",   freqs: [293.66, 349.23, 440.00, 523.25], color: "#22d3ee" },
+          { label: "G13",   freqs: [196.00, 246.94, 329.63, 349.23], color: "#a855f7" },
+          { label: "Cmaj7", freqs: [261.63, 329.63, 392.00, 493.88], color: "#f43f5e" },
+          { label: "Am7",   freqs: [220.00, 261.63, 329.63, 392.00], color: "#fbbf24" }
+        ]
+      }
+    };
+
+    const AIR_PIANO_KEYS = [
+      { label: "C4", freq: 261.63, color: "#22d3ee" },
+      { label: "D4", freq: 293.66, color: "#38bdf8" },
+      { label: "E4", freq: 329.63, color: "#818cf8" },
+      { label: "F4", freq: 349.23, color: "#a855f7" },
+      { label: "G4", freq: 392.00, color: "#e879f9" },
+      { label: "A4", freq: 440.00, color: "#f43f5e" },
+      { label: "B4", freq: 493.88, color: "#fb923c" },
+      { label: "C5", freq: 523.25, color: "#fbbf24" }
+    ];
+
+    function getConnectionFingerColor(a, b) {
+      if ((a >= 1 && a <= 4) || (b >= 1 && b <= 4)) return FINGER_COLORS.thumb;
+      if ((a >= 5 && a <= 8) && (b >= 5 && b <= 8 || a === 0 || b === 0)) return FINGER_COLORS.index;
+      if ((a >= 9 && a <= 12) && (b >= 9 && b <= 12 || a === 0 || b === 0)) return FINGER_COLORS.middle;
+      if ((a >= 13 && a <= 16) && (b >= 13 && b <= 16 || a === 0 || b === 0)) return FINGER_COLORS.ring;
+      if ((a >= 17 && a <= 20) && (b >= 17 && b <= 20 || a === 0 || b === 0)) return FINGER_COLORS.pinky;
+      return FINGER_COLORS.palm;
+    }
+
+    function getLandmarkFingerColor(idx) {
+      if (idx === 0) return FINGER_COLORS.palm;
+      if (idx <= 4) return FINGER_COLORS.thumb;
+      if (idx <= 8) return FINGER_COLORS.index;
+      if (idx <= 12) return FINGER_COLORS.middle;
+      if (idx <= 16) return FINGER_COLORS.ring;
+      return FINGER_COLORS.pinky;
+    }
+
+    // =========================================================================
+    // 2. DOM REFERENCES & GLOBAL STATE
+    // =========================================================================
+    const video = document.getElementById("webcamVideo");
+    const canvas = document.getElementById("outputCanvas");
+    const ctx = canvas.getContext("2d");
+    const stageContainer = document.getElementById("stageContainer");
+
+    const drawCanvas = document.createElement("canvas");
+    const drawCtx = drawCanvas.getContext("2d");
+
+    const state = {
+      appMode: "fx", // 'fx' | 'canvas' | 'synth' | 'slicer'
+      handLandmarker: null,
+      delegateUsed: "GPU",
+      cameraActive: false,
+      demoMode: true,
+      twoHandDemo: true,
+      stylePreset: "neon",
+      darkMode: false,
+      mirrorView: true,
+      showIndices: false,
+      showHud: true,
+      smoothing: 0.35,
+
+      // Pixel-perfect cover transform updated every frame
+      proj: { drawX: 0, drawY: 0, drawW: 1280, drawH: 720 },
+
+      // Studio FX options
+      energyOrb: true,
+      depthScale: true,
+      particleBursts: true,
+      showTrails: true,
+
+      // Air Canvas Pro state
+      brushColor: "#22d3ee",
+      brushSize: 9,
+      lastDrawPt: [null, null],
+      lastMidPt: [null, null],
+      toolbarButtons: [],
+      hoverBtnId: null,
+      hoverStartTime: 0,
+      fistStartTime: 0,
+
+      // Overhauled Air Synth state
+      audioCtx: null,
+      analyser: null,
+      synthScale: "cyber",
+      fingerTapOn: true,
+      airPianoOn: false,
+      thereminOn: false,
+      tapThreshold: 0.34,
+      thereminOsc: null,
+      thereminGain: null,
+      thereminFilter: null,
+      // Winner-Takes-All hysteresis & cooldown per hand
+      activeTapFinger: [-1, -1],
+      tapCooldownUntil: [
+        [0, 0, 0, 0],
+        [0, 0, 0, 0]
+      ],
+      prevPianoKey: [-1, -1],
+      pianoGlow: new Array(8).fill(0),
+      synthRipples: [],
+
+      // Neon Slicer Game state
+      slicer: {
+        running: false,
+        score: 0,
+        highScore: Number(localStorage.getItem("handtrack_slicer_best") || 0),
+        combo: 1,
+        comboTimer: 0,
+        lives: 3,
+        orbs: [],
+        spawnTimer: 0,
+        prevTip: [null, null],
+        bladeTrail: []
+      },
+
+      // Recorder & Skeleton Replay state
+      mediaRecorder: null,
+      recordedChunks: [],
+      isRecordingVideo: false,
+      videoRecStart: 0,
+      videoMimeExt: "webm",
+
+      isRecordingSkel: false,
+      skelRecStart: 0,
+      recordedSkelFrames: [],
+      isPlayingReplay: false,
+      replayStartTime: 0,
+
+      // Tracking runtime
+      lastVideoTime: -1,
+      lastTimestamp: 0,
+      smoothedHands: [],
+      prevPinch: [false, false],
+      trails: [[], []],
+      particles: [],
+      shockwaves: [],
+      fpsFrames: 0,
+      fpsLastTime: performance.now(),
+      currentFps: 60,
+
+      // Demo Hand state
+      demo: {
+        pose: "wave",
+        targetX: 0.5,
+        targetY: 0.55,
+        x: 0.5,
+        y: 0.55,
+        isPointerDown: false,
+        flex: [0, 0, 0, 0, 0],
+        targetFlex: [0, 0, 0, 0, 0],
+        tapFinger: -1,
+        tapReleaseTime: 0
+      }
+    };
+
+    // =========================================================================
+    // 3. UI HELPERS & CANVAS RESIZE
+    // =========================================================================
+    if (window.location.protocol === "file:") {
+      document.getElementById("fileProtocolBanner").classList.remove("hidden");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      document.getElementById("toastMessage").textContent = msg;
+      const t = document.getElementById("toast");
+      t.classList.remove("translate-y-20", "opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add("translate-y-20", "opacity-0"), 2400);
+    }
+
+    function showError(title, msg) {
+      document.getElementById("errorTitle").textContent = title;
+      document.getElementById("errorMessage").innerHTML = msg;
+      document.getElementById("errorBanner").classList.remove("hidden");
+    }
+
+    function hideError() {
+      document.getElementById("errorBanner").classList.add("hidden");
+    }
+
+    function resizeCanvases() {
+      const rect = stageContainer.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.max(320, Math.floor(rect.width * dpr));
+      const targetH = Math.max(180, Math.floor(rect.height * dpr));
+
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        let tempCanvas = null;
+        if (drawCanvas.width > 0 && drawCanvas.height > 0) {
+          tempCanvas = document.createElement("canvas");
+          tempCanvas.width = drawCanvas.width;
+          tempCanvas.height = drawCanvas.height;
+          tempCanvas.getContext("2d").drawImage(drawCanvas, 0, 0);
+        }
+        canvas.width = targetW;
+        canvas.height = targetH;
+        drawCanvas.width = targetW;
+        drawCanvas.height = targetH;
+        if (tempCanvas) {
+          drawCtx.drawImage(tempCanvas, 0, 0, targetW, targetH);
+        }
+      }
+    }
+    window.addEventListener("resize", resizeCanvases);
+    resizeCanvases();
+
+    // =========================================================================
+    // 4. WEB AUDIO API ENGINE (AIR SYNTH, PIANO, THEREMIN & SLICER SFX)
+    // =========================================================================
+    function ensureAudioContext() {
+      if (!state.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        state.audioCtx = new AudioCtx();
+        state.analyser = state.audioCtx.createAnalyser();
+        state.analyser.fftSize = 128;
+        state.analyser.connect(state.audioCtx.destination);
+      }
+      if (state.audioCtx.state === "suspended") {
+        state.audioCtx.resume().catch(() => {});
+      }
+      const badge = document.getElementById("audioBadgeBtn");
+      badge.textContent = "● Audio Ready";
+      badge.className = "text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer";
+      return state.audioCtx;
+    }
+
+    // Unlock audio on any first user interaction
+    ["pointerdown", "keydown"].forEach((evt) => {
+      window.addEventListener(evt, () => {
+        if (state.appMode === "synth" || state.appMode === "slicer") ensureAudioContext();
+      }, { passive: true });
+    });
+
+    function playSynthFingerNote(fingerIdx, isLeftHarmony = false) {
+      const ac = ensureAudioContext();
+      if (!ac) return;
+      const scale = SYNTH_SCALES[state.synthScale] || SYNTH_SCALES.cyber;
+      const note = scale.notes[fingerIdx % scale.notes.length];
+      const now = ac.currentTime;
+      const octaveMult = isLeftHarmony ? 0.5 : 1.0;
+
+      // Left hand plays rich lower-octave harmony triad
+      const freqs = isLeftHarmony
+        ? [note.freqs[0] * 0.5, note.freqs[0] * 0.75, note.freqs[0]]
+        : note.freqs;
+
+      freqs.forEach((baseFreq, idx) => {
+        const osc = ac.createOscillator();
+        const filter = ac.createBiquadFilter();
+        const gain = ac.createGain();
+
+        osc.type = scale.wave;
+        osc.frequency.setValueAtTime(baseFreq * (isLeftHarmony ? 1 : octaveMult), now);
+        if (state.synthScale === "cyber") osc.detune.setValueAtTime(idx % 2 === 0 ? -7 : 7, now);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(isLeftHarmony ? 1400 : 3000, now);
+        filter.frequency.exponentialRampToValueAtTime(480, now + 0.5);
+
+        const peak = (isLeftHarmony ? 0.14 : 0.2) / freqs.length;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + (isLeftHarmony ? 0.75 : 0.55));
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(state.analyser);
+
+        osc.start(now);
+        osc.stop(now + 0.8);
+      });
+    }
+
+    function playPianoFrequency(freq) {
+      const ac = ensureAudioContext();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.22, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+      osc.connect(gain);
+      gain.connect(state.analyser);
+      osc.start(now);
+      osc.stop(now + 0.5);
+    }
+
+    function updateTheremin(hands) {
+      const active = state.appMode === "synth" && state.thereminOn && hands.length > 0 && state.audioCtx && state.audioCtx.state === "running";
+      if (!active) {
+        if (state.thereminGain && state.audioCtx) {
+          state.thereminGain.gain.setTargetAtTime(0.0001, state.audioCtx.currentTime, 0.04);
+        }
+        return;
+      }
+
+      const ac = state.audioCtx;
+      if (!state.thereminOsc) {
+        state.thereminOsc = ac.createOscillator();
+        state.thereminFilter = ac.createBiquadFilter();
+        state.thereminGain = ac.createGain();
+        state.thereminOsc.type = "sawtooth";
+        state.thereminFilter.type = "lowpass";
+        state.thereminFilter.Q.value = 6;
+        state.thereminGain.gain.value = 0.0001;
+        state.thereminOsc.connect(state.thereminFilter);
+        state.thereminFilter.connect(state.thereminGain);
+        state.thereminGain.connect(state.analyser);
+        state.thereminOsc.start();
+      }
+
+      const p1 = hands[0][9];
+      const pitchNorm = 1 - Math.max(0, Math.min(1, p1.y));
+      const freq = 130 + pitchNorm * 720;
+      const filterNorm = Math.max(0, Math.min(1, state.mirrorView ? 1 - p1.x : p1.x));
+      const cutoff = 240 + filterNorm * 3400;
+
+      state.thereminOsc.frequency.setTargetAtTime(freq, ac.currentTime, 0.03);
+      state.thereminFilter.frequency.setTargetAtTime(cutoff, ac.currentTime, 0.04);
+      state.thereminGain.gain.setTargetAtTime(0.11, ac.currentTime, 0.04);
+    }
+
+    function playSlicerSound(type) {
+      const ac = ensureAudioContext();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+
+      if (type === "slice") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.12);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      } else if (type === "bonus") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(990, now + 0.07);
+        osc.frequency.setValueAtTime(1320, now + 0.14);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      } else {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 0.32);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      }
+
+      osc.connect(gain);
+      gain.connect(state.analyser);
+      osc.start(now);
+      osc.stop(now + 0.38);
+    }
+
+    // =========================================================================
+    // 5. MEDIAPIPE HAND LANDMARKER & WEBCAM
+    // =========================================================================
+    async function initHandLandmarker() {
+      if (state.handLandmarker) return state.handLandmarker;
+      const overlay = document.getElementById("loadingOverlay");
+      overlay.classList.remove("hidden");
+      document.getElementById("loadingTitle").textContent = "Loading MediaPipe Hand Landmarker...";
+      document.getElementById("loadingSubtitle").textContent = "Fetching WASM runtime & 21-point float16 model";
+
+      const vision = await FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+      );
+      const modelUrl = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task";
+
+      const commonOpts = {
+        runningMode: "VIDEO",
+        numHands: 2,
+        minHandDetectionConfidence: 0.55,
+        minHandPresenceConfidence: 0.55,
+        minTrackingConfidence: 0.55
+      };
+
+      try {
+        state.handLandmarker = await HandLandmarker.createFromOptions(vision, {
+          ...commonOpts,
+          baseOptions: { modelAssetPath: modelUrl, delegate: "GPU" }
+        });
+        state.delegateUsed = "GPU";
+      } catch (err) {
+        console.warn("GPU delegate failed, falling back to CPU:", err);
+        document.getElementById("loadingSubtitle").textContent = "GPU unavailable — switching to CPU fallback...";
+        state.handLandmarker = await HandLandmarker.createFromOptions(vision, {
+          ...commonOpts,
+          baseOptions: { modelAssetPath: modelUrl, delegate: "CPU" }
+        });
+        state.delegateUsed = "CPU";
+      }
+
+      overlay.classList.add("hidden");
+      return state.handLandmarker;
+    }
+
+    async function startCamera() {
+      hideError();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showError(
+          "Webcam API unavailable",
+          "Browsers require <strong>HTTPS</strong> (Render / GitHub Pages) or <strong>localhost</strong> to access your webcam. You can test every v2.5 feature right now in <strong>Demo Mode</strong>."
+        );
+        return;
+      }
+      try {
+        document.getElementById("loadingOverlay").classList.remove("hidden");
+        document.getElementById("loadingTitle").textContent = "Requesting camera access...";
+        document.getElementById("loadingSubtitle").textContent = "Please allow webcam permission in your browser";
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+          audio: false
+        });
+        video.srcObject = stream;
+        await new Promise((res) => { video.onloadedmetadata = () => { video.play(); res(); }; });
+
+        await initHandLandmarker();
+        state.cameraActive = true;
+        state.demoMode = false;
+        state.isPlayingReplay = false;
+        state.smoothedHands = [];
+        state.lastVideoTime = -1;
+        updateSourceUI();
+        showToast(`Live Webcam active (${state.delegateUsed})`);
+      } catch (err) {
+        document.getElementById("loadingOverlay").classList.add("hidden");
+        const msg = err.name === "NotAllowedError"
+          ? "Camera permission was denied. Enable webcam access in your browser settings and try again."
+          : "Could not access webcam. Ensure a camera is connected and you are on HTTPS or localhost.";
+        showError("Unable to start camera", msg);
+      }
+    }
+
+    function stopCamera() {
+      if (video.srcObject) {
+        video.srcObject.getTracks().forEach((t) => t.stop());
+        video.srcObject = null;
+      }
+      state.cameraActive = false;
+      state.smoothedHands = [];
+      updateSourceUI();
+    }
+
+    function updateSourceUI() {
+      const camBtn = document.getElementById("cameraBtn");
+      const camText = document.getElementById("cameraBtnText");
+      const modeDot = document.getElementById("modeDot");
+      const modeText = document.getElementById("modeText");
+      const demoBtnLabel = document.getElementById("demoBtnLabel");
+      const demoPoseBar = document.getElementById("demoPoseBar");
+      const replayInd = document.getElementById("replayIndicator");
+      const statDel = document.getElementById("statDelegate");
+
+      replayInd.classList.toggle("hidden", !state.isPlayingReplay);
+
+      if (state.isPlayingReplay) {
+        modeDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-live";
+        modeText.textContent = "REPLAY";
+        statDel.textContent = "REPLAY";
+        demoPoseBar.classList.add("hidden");
+      } else if (state.cameraActive) {
+        camText.textContent = "Stop Camera";
+        camBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500 hover:bg-rose-400 text-white shadow-lg transition flex items-center gap-1.5 cursor-pointer";
+        modeDot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-live";
+        modeText.textContent = "LIVE WEBCAM";
+        statDel.textContent = state.delegateUsed;
+        demoBtnLabel.textContent = "Demo Hand";
+        demoPoseBar.classList.add("hidden");
+      } else {
+        camText.textContent = "Start Camera";
+        camBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5 cursor-pointer";
+        modeDot.className = state.demoMode ? "w-2 h-2 rounded-full bg-violet-400 animate-live" : "w-2 h-2 rounded-full bg-slate-500";
+        modeText.textContent = state.demoMode ? (state.twoHandDemo ? "2-HAND DEMO" : "1-HAND DEMO") : "IDLE";
+        statDel.textContent = state.demoMode ? "DEMO" : "OFF";
+        demoBtnLabel.textContent = state.demoMode ? "Demo Active" : "Demo Hand";
+        demoPoseBar.classList.toggle("hidden", !state.demoMode);
+      }
+    }
+
+    // =========================================================================
+    // 6. INTERACTIVE 1-HAND / 2-HAND DEMO GENERATOR
+    // =========================================================================
+    const DEMO_POSES = {
+      wave:     [0.05, 0.05, 0.05, 0.05, 0.05],
+      open:     [0.02, 0.02, 0.02, 0.02, 0.02],
+      fist:     [0.92, 0.95, 0.95, 0.95, 0.95],
+      peace:    [0.85, 0.04, 0.04, 0.92, 0.92],
+      pinch:    [0.52, 0.55, 0.08, 0.12, 0.15],
+      thumbsup: [0.02, 0.95, 0.95, 0.95, 0.95],
+      rock:     [0.82, 0.04, 0.94, 0.94, 0.04]
+    };
+
+    function setDemoPose(poseName) {
+      if (!DEMO_POSES[poseName]) return;
+      state.demo.pose = poseName;
+      state.demo.targetFlex = [...DEMO_POSES[poseName]];
+      document.querySelectorAll(".demo-pose-btn").forEach((b) => {
+        const active = b.dataset.pose === poseName;
+        b.className = active
+          ? "demo-pose-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-violet-500 text-white transition cursor-pointer"
+          : "demo-pose-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-studio-card text-slate-300 hover:bg-slate-800 border border-studio-border transition cursor-pointer";
+      });
+    }
+
+    function buildSingleDemoHand(cx, cy, flipX, now, isPinching, tapFingerIdx) {
+      const d = state.demo;
+      const t = now * 0.003;
+      const sway = d.pose === "wave" ? Math.sin(t * 1.4 + (flipX ? 1 : 0)) * 0.12 : Math.sin(t * 0.6) * 0.02;
+      const cosR = Math.cos(sway), sinR = Math.sin(sway);
+      const scale = 0.24;
+      const aspect = canvas.width / Math.max(1, canvas.height);
+
+      const toNorm = (hx, hy, hz = 0) => {
+        const sx = flipX ? -hx : hx;
+        const rx = sx * cosR - hy * sinR;
+        const ry = sx * sinR + hy * cosR;
+        const screenX = cx + (rx * scale) / aspect;
+        const screenY = cy + ry * scale;
+        return { x: state.mirrorView ? 1 - screenX : screenX, y: screenY, z: hz };
+      };
+
+      const lm = new Array(21);
+      lm[0] = toNorm(0, 0.55, 0);
+
+      // Thumb
+      const tf = d.flex[0];
+      let ipX = -0.58 + tf * 0.28, ipY = -0.04 + tf * 0.16;
+      let tipX = -0.68 + tf * 0.44, tipY = -0.22 + tf * 0.28;
+      if (isPinching || tapFingerIdx >= 0) {
+        const targetFingerX = tapFingerIdx >= 0 ? [-0.30, -0.09, 0.12, 0.31][tapFingerIdx] : -0.30;
+        ipX = (targetFingerX - 0.18) * 0.6;
+        ipY = -0.05;
+        tipX = targetFingerX * 0.72;
+        tipY = -0.22;
+      }
+      lm[1] = toNorm(-0.28, 0.34, -0.02);
+      lm[2] = toNorm(-0.44 + tf * 0.10, 0.14 + tf * 0.06, -0.03);
+      lm[3] = toNorm(ipX, ipY, -0.04);
+      lm[4] = toNorm(tipX, tipY, -0.05);
+
+      const specs = [
+        { idx: 5,  mx: -0.30, my: -0.02, ang: -0.22, l1: 0.28, l2: 0.20, l3: 0.16, flex: d.flex[1], fNum: 0 },
+        { idx: 9,  mx: -0.09, my: -0.08, ang: -0.04, l1: 0.31, l2: 0.22, l3: 0.17, flex: d.flex[2], fNum: 1 },
+        { idx: 13, mx:  0.12, my: -0.04, ang:  0.10, l1: 0.28, l2: 0.20, l3: 0.16, flex: d.flex[3], fNum: 2 },
+        { idx: 17, mx:  0.31, my:  0.06, ang:  0.25, l1: 0.22, l2: 0.16, l3: 0.14, flex: d.flex[4], fNum: 3 }
+      ];
+
+      for (const f of specs) {
+        const waveRipple = d.pose === "wave" ? Math.sin(t * 2.2 + f.idx * 0.3) * 0.07 : 0;
+        const curl = f.flex;
+        const ext = 1 - curl * 0.88;
+        const dirX = Math.sin(f.ang + waveRipple);
+        const dirY = -Math.cos(f.ang + waveRipple);
+
+        const p1x = f.mx, p1y = f.my;
+        const p2x = p1x + dirX * f.l1 * (1 - curl * 0.35);
+        const p2y = p1y + dirY * f.l1 * (1 - curl * 0.55) + curl * 0.12;
+        const p3x = p2x + dirX * f.l2 * ext;
+        const p3y = p2y + dirY * f.l2 * (1 - curl * 1.35);
+        let p4x = p3x + dirX * f.l3 * ext;
+        let p4y = p3y + dirY * f.l3 * (1 - curl * 1.55);
+
+        if ((isPinching && f.fNum === 0) || tapFingerIdx === f.fNum) {
+          p4x = tipX + 0.01;
+          p4y = tipY - 0.01;
+        }
+
+        lm[f.idx]     = toNorm(p1x, p1y, 0);
+        lm[f.idx + 1] = toNorm(p2x, p2y, -0.01);
+        lm[f.idx + 2] = toNorm(p3x, p3y, -0.02);
+        lm[f.idx + 3] = toNorm(p4x, p4y, -0.03);
+      }
+      return lm;
+    }
+
+    function generateDemoHands(now) {
+      const d = state.demo;
+      d.x += (d.targetX - d.x) * 0.22;
+      d.y += (d.targetY - d.y) * 0.22;
+
+      if (d.tapFinger >= 0 && now > d.tapReleaseTime) d.tapFinger = -1;
+
+      const isPinching = d.pose === "pinch" || d.isPointerDown;
+      const target = isPinching ? DEMO_POSES.pinch : d.targetFlex;
+      for (let i = 0; i < 5; i++) d.flex[i] += (target[i] - d.flex[i]) * 0.18;
+
+      const landmarks = [];
+      const handedness = [];
+
+      if (state.twoHandDemo) {
+        const rightX = Math.max(0.52, Math.min(0.88, d.x > 0.5 ? d.x : 1 - d.x));
+        const leftX = 1 - rightX;
+        landmarks.push(buildSingleDemoHand(rightX, d.y, false, now, isPinching, d.tapFinger));
+        handedness.push([{ categoryName: "Right", score: 0.99 }]);
+
+        landmarks.push(buildSingleDemoHand(leftX, d.y, true, now, isPinching, -1));
+        handedness.push([{ categoryName: "Left", score: 0.99 }]);
+      } else {
+        landmarks.push(buildSingleDemoHand(d.x, d.y, false, now, isPinching, d.tapFinger));
+        handedness.push([{ categoryName: "Right", score: 0.99 }]);
+      }
+
+      return { landmarks, handedness };
+    }
+
+    // =========================================================================
+    // 7. PIXEL-PERFECT PROJECTION, SMOOTHING, GESTURE MATH & PARTICLES
+    // =========================================================================
+    function toCanvasPt(lm) {
+      const p = state.proj;
+      return {
+        x: p.drawX + (state.mirrorView ? 1 - lm.x : lm.x) * p.drawW,
+        y: p.drawY + lm.y * p.drawH
+      };
+    }
+
+    const distPx = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+    function applySmoothing(rawHands) {
+      if (!rawHands || rawHands.length === 0) {
+        state.smoothedHands = [];
+        return [];
+      }
+      const alpha = 1 - state.smoothing;
+      const out = [];
+      for (let h = 0; h < rawHands.length; h++) {
+        const raw = rawHands[h];
+        const prev = state.smoothedHands[h];
+        if (!prev || prev.length !== raw.length) {
+          out.push(raw.map((p) => ({ x: p.x, y: p.y, z: p.z })));
+        } else {
+          out.push(raw.map((p, i) => ({
+            x: prev[i].x + (p.x - prev[i].x) * alpha,
+            y: prev[i].y + (p.y - prev[i].y) * alpha,
+            z: prev[i].z + (p.z - prev[i].z) * alpha
+          })));
+        }
+      }
+      state.smoothedHands = out;
+      return out;
+    }
+
+    // Scale-invariant, aspect-corrected pixel-space hand analysis
+    function analyzeHand(lm, label) {
+      const pts = lm.map((p) => toCanvasPt(p));
+      const wrist = pts[0];
+      const palmSize = Math.max(40, distPx(pts[0], pts[9]));
+      const palmWidth = Math.max(30, distPx(pts[5], pts[17]));
+
+      const thumbOpen  = distPx(pts[4], pts[17]) > distPx(pts[3], pts[17]) * 1.07 && distPx(pts[4], pts[5]) > palmWidth * 0.44;
+      const indexOpen  = distPx(pts[8], wrist)  > distPx(pts[6], wrist)  * 1.12;
+      const middleOpen = distPx(pts[12], wrist) > distPx(pts[10], wrist) * 1.12;
+      const ringOpen   = distPx(pts[16], wrist) > distPx(pts[14], wrist) * 1.12;
+      const pinkyOpen  = distPx(pts[20], wrist) > distPx(pts[18], wrist) * 1.12;
+
+      const fingers = [thumbOpen, indexOpen, middleOpen, ringOpen, pinkyOpen];
+      const count = fingers.filter(Boolean).length;
+
+      // Calibrated pixel-space ratios for Thumb (4/3) to Index(8), Middle(12), Ring(16), Pinky(20)
+      const fingerRatios = TAP_FINGER_TIPS.map((tipIdx, i) => {
+        const rawDist = Math.min(
+          distPx(pts[4], pts[tipIdx]),
+          distPx(pts[3], pts[tipIdx]) * 1.15
+        );
+        return (rawDist / palmSize) * ANATOMICAL_MULTIPLIERS[i];
+      });
+
+      const pinchRatio = fingerRatios[0];
+      const isPinch = pinchRatio < 0.32;
+
+      let gesture = "Custom";
+      if (isPinch && middleOpen && ringOpen && pinkyOpen) gesture = "OK Sign";
+      else if (isPinch) gesture = "Pinch";
+      else if (count === 5) gesture = "Open Palm";
+      else if (count === 0) gesture = "Fist";
+      else if (thumbOpen && !indexOpen && !middleOpen && !ringOpen && !pinkyOpen) gesture = "Thumbs Up";
+      else if (!thumbOpen && indexOpen && middleOpen && !ringOpen && !pinkyOpen) gesture = "Peace";
+      else if (!thumbOpen && indexOpen && !middleOpen && !ringOpen && !pinkyOpen) gesture = "Pointing";
+      else if (indexOpen && !middleOpen && !ringOpen && pinkyOpen) gesture = "Rock On";
+      else gesture = `${count} Finger${count === 1 ? "" : "s"}`;
+
+      return { label, pts, palmSize, palmWidth, fingers, count, fingerRatios, pinchRatio, isPinch, gesture };
+    }
+
+    function spawnBurst(x, y, color, count = 20) {
+      for (let i = 0; i < count; i++) {
+        if (state.particles.length >= 250) state.particles.shift(); // Strict 250 particle cap
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const spd = 2 + Math.random() * 6.5;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1.0,
+          decay: 0.025 + Math.random() * 0.025,
+          size: 2 + Math.random() * 3.5,
+          color
+        });
+      }
+      state.shockwaves.push({ x, y, r: 8, maxR: 75, life: 1.0, color });
+    }
+
+    function updateAndDrawParticles() {
+      ctx.save();
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.96;
+        p.vy *= 0.96;
+        p.life -= p.decay;
+        if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+        const s = state.shockwaves[i];
+        s.r += (s.maxR - s.r) * 0.16;
+        s.life -= 0.045;
+        if (s.life <= 0) { state.shockwaves.splice(i, 1); continue; }
+        ctx.globalAlpha = s.life * 0.8;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 2.5 * s.life;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 8. MODE 1: STUDIO FX (TWO-HAND PALM ENERGY CORE)
+    // =========================================================================
+    function drawTwoHandEnergyCore(analyses, w, now) {
+      if (analyses.length < 2 || !state.energyOrb) return;
+      const p1 = analyses[0].pts[9];
+      const p2 = analyses[1].pts[9];
+      const mx = (p1.x + p2.x) / 2;
+      const my = (p1.y + p2.y) / 2;
+      const dist = distPx(p1, p2);
+      const normDist = Math.max(0.08, Math.min(1, dist / (w * 0.65)));
+
+      const hue = 190 + normDist * 115;
+      const coreRadius = Math.max(18, Math.min(w * 0.14, dist * 0.24));
+      const pulse = 1 + Math.sin(now * 0.012) * 0.08;
+
+      ctx.save();
+      const grad = ctx.createRadialGradient(mx, my, coreRadius * 0.1, mx, my, coreRadius * 1.9 * pulse);
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(0.25, `hsla(${hue}, 100%, 65%, 0.9)`);
+      grad.addColorStop(0.6, `hsla(${hue + 30}, 100%, 50%, 0.35)`);
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(mx, my, coreRadius * 1.9 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = `hsla(${hue}, 100%, 72%, 0.75)`;
+      ctx.lineWidth = 2;
+      ctx.shadowColor = `hsl(${hue}, 100%, 60%)`;
+      ctx.shadowBlur = 16;
+      for (let r = 0; r < 2; r++) {
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(now * 0.002 * (r === 0 ? 1 : -1.3));
+        ctx.scale(1, 0.45);
+        ctx.beginPath();
+        ctx.arc(0, 0, coreRadius * (1.1 + r * 0.25), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const drawArc = (ax, ay, bx, by) => {
+        const steps = 8;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        for (let i = 1; i < steps; i++) {
+          const t = i / steps;
+          ctx.lineTo(ax + (bx - ax) * t + (Math.random() - 0.5) * 24, ay + (by - ay) * t + (Math.random() - 0.5) * 24);
+        }
+        ctx.lineTo(bx, by);
+        ctx.strokeStyle = `hsla(${hue}, 100%, 78%, 0.85)`;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      };
+      drawArc(p1.x, p1.y, mx, my);
+      drawArc(p2.x, p2.y, mx, my);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 9. MODE 2: AIR CANVAS PRO (SMOOTH QUADRATIC CURVES & TOUCHLESS TOOLBAR)
+    // =========================================================================
+    function handleAirCanvas(analyses, w, h, now) {
+      ctx.drawImage(drawCanvas, 0, 0);
+
+      const btnSize = Math.max(26, Math.min(38, w * 0.032));
+      const gap = Math.max(8, btnSize * 0.3);
+      const items = [
+        ...AIR_CANVAS_COLORS.map((c) => ({ id: `col_${c.hex}`, type: "color", value: c.hex })),
+        ...AIR_BRUSH_SIZES.map((b) => ({ id: `size_${b.size}`, type: "size", value: b.size, label: b.label })),
+        { id: "clear_all", type: "clear", label: "CLR" }
+      ];
+      const totalW = items.length * btnSize + (items.length - 1) * gap + 24;
+      const startX = (w - totalW) / 2 + 12;
+      const barY = Math.max(54, h * 0.09);
+
+      ctx.save();
+      ctx.fillStyle = "rgba(10, 15, 28, 0.84)";
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(startX - 12, barY - btnSize / 2 - 8, totalW, btnSize + 16, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      state.toolbarButtons = [];
+      let hoveredNow = null;
+      const tipPt = analyses.length > 0 ? analyses[0].pts[8] : null;
+
+      items.forEach((item, idx) => {
+        const cx = startX + idx * (btnSize + gap) + btnSize / 2;
+        const cy = barY;
+        const r = btnSize / 2;
+        state.toolbarButtons.push({ ...item, cx, cy, r });
+
+        if (tipPt && Math.hypot(tipPt.x - cx, tipPt.y - cy) < r + 8) hoveredNow = item;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.85, 0, Math.PI * 2);
+        if (item.type === "color") {
+          ctx.fillStyle = item.value;
+          ctx.fill();
+          if (state.brushColor === item.value) {
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          }
+        } else if (item.type === "size") {
+          ctx.fillStyle = state.brushSize === item.value ? "#0284c7" : "#1e293b";
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `700 ${Math.floor(r * 0.75)}px Inter, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(item.label, cx, cy);
+        } else {
+          ctx.fillStyle = "#be123c";
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `700 ${Math.floor(r * 0.62)}px JetBrains Mono, monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("CLR", cx, cy);
+        }
+
+        if (hoveredNow && hoveredNow.id === item.id) {
+          if (state.hoverBtnId !== item.id) {
+            state.hoverBtnId = item.id;
+            state.hoverStartTime = now;
+          }
+          const progress = Math.min(1, (now - state.hoverStartTime) / 550);
+          ctx.beginPath();
+          ctx.strokeStyle = "#22d3ee";
+          ctx.lineWidth = 3.5;
+          ctx.arc(cx, cy, r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+          ctx.stroke();
+
+          if (progress >= 1) {
+            triggerToolbarItem(item);
+            state.hoverStartTime = now + 450;
+          }
+        }
+      });
+
+      if (!hoveredNow) state.hoverBtnId = null;
+      ctx.restore();
+
+      let anyFist = false;
+      let fistPt = null;
+      for (let i = 0; i < analyses.length; i++) {
+        const a = analyses[i];
+        const mid = { x: (a.pts[4].x + a.pts[8].x) / 2, y: (a.pts[4].y + a.pts[8].y) / 2 };
+        const inToolbar = mid.y < barY + btnSize;
+
+        if (a.isPinch && !inToolbar) {
+          if (state.lastDrawPt[i]) {
+            const prev = state.lastDrawPt[i];
+            const currMid = { x: (prev.x + mid.x) / 2, y: (prev.y + mid.y) / 2 };
+            const prevMid = state.lastMidPt[i] || prev;
+
+            drawCtx.save();
+            drawCtx.strokeStyle = state.brushColor;
+            drawCtx.lineWidth = state.brushSize * (w / 960);
+            drawCtx.lineCap = "round";
+            drawCtx.lineJoin = "round";
+            drawCtx.shadowColor = state.brushColor;
+            drawCtx.shadowBlur = 12;
+            drawCtx.beginPath();
+            drawCtx.moveTo(prevMid.x, prevMid.y);
+            drawCtx.quadraticCurveTo(prev.x, prev.y, currMid.x, currMid.y);
+            drawCtx.stroke();
+            drawCtx.restore();
+            state.lastMidPt[i] = currMid;
+          }
+          state.lastDrawPt[i] = mid;
+        } else {
+          state.lastDrawPt[i] = null;
+          state.lastMidPt[i] = null;
+        }
+
+        if (a.count === 5 && !a.isPinch && !inToolbar) {
+          const palm = a.pts[9];
+          const eraseR = Math.max(24, w * 0.036);
+          drawCtx.save();
+          drawCtx.globalCompositeOperation = "destination-out";
+          drawCtx.beginPath();
+          drawCtx.arc(palm.x, palm.y, eraseR, 0, Math.PI * 2);
+          drawCtx.fill();
+          drawCtx.restore();
+
+          ctx.save();
+          ctx.strokeStyle = "rgba(255,255,255,0.85)";
+          ctx.setLineDash([6, 4]);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(palm.x, palm.y, eraseR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (a.gesture === "Fist") { anyFist = true; fistPt = a.pts[9]; }
+      }
+
+      // Hold Fist for 1.0s with circular progress ring to clear canvas
+      if (anyFist && fistPt) {
+        if (!state.fistStartTime) state.fistStartTime = now;
+        const pct = Math.min(1, (now - state.fistStartTime) / 1000);
+        ctx.save();
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(fistPt.x, fistPt.y, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+        ctx.stroke();
+        ctx.fillStyle = "#fda4af";
+        ctx.font = "700 11px JetBrains Mono, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`CLEAR ${Math.round(pct * 100)}%`, fistPt.x, fistPt.y - 44);
+        ctx.restore();
+        if (pct >= 1) {
+          drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+          state.fistStartTime = now + 800;
+          showToast("Canvas cleared via Fist gesture");
+        }
+      } else {
+        state.fistStartTime = 0;
+      }
+    }
+
+    function triggerToolbarItem(item) {
+      if (item.type === "color") { state.brushColor = item.value; showToast("Brush color selected"); }
+      else if (item.type === "size") { state.brushSize = item.value; showToast(`Brush size: ${item.label}`); }
+      else if (item.type === "clear") { drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height); showToast("Air Canvas cleared"); }
+    }
+
+    // =========================================================================
+    // 10. MODE 3: OVERHAULED AIR SYNTH (PRECISION FINGER-RECOGNITION ENGINE)
+    // =========================================================================
+    function handleAirSynth(hands, analyses, w, h, now) {
+      const scale = SYNTH_SCALES[state.synthScale] || SYNTH_SCALES.cyber;
+      const triggerThresh = state.tapThreshold;
+      const releaseThresh = triggerThresh + 0.09; // Schmitt hysteresis
+
+      // 1. Finger Tap Recognition (Winner-Takes-All + Hysteresis + 130ms Cooldown)
+      if (state.fingerTapOn) {
+        for (let hIdx = 0; hIdx < analyses.length; hIdx++) {
+          const a = analyses[hIdx];
+          const ratios = a.fingerRatios;
+
+          // Find single closest finger
+          let bestIdx = 0;
+          let bestRatio = ratios[0];
+          for (let f = 1; f < 4; f++) {
+            if (ratios[f] < bestRatio) {
+              bestRatio = ratios[f];
+              bestIdx = f;
+            }
+          }
+
+          const currentActive = state.activeTapFinger[hIdx];
+
+          if (currentActive === -1) {
+            if (bestRatio < triggerThresh && now >= state.tapCooldownUntil[hIdx][bestIdx]) {
+              state.activeTapFinger[hIdx] = bestIdx;
+              state.tapCooldownUntil[hIdx][bestIdx] = now + 130;
+              const isLeftHarmony = a.label === "Left" && analyses.length > 1;
+              playSynthFingerNote(bestIdx, isLeftHarmony);
+              const tipPt = a.pts[TAP_FINGER_TIPS[bestIdx]];
+              state.synthRipples.push({ x: tipPt.x, y: tipPt.y, r: 10, life: 1.0, color: scale.notes[bestIdx].color });
+              spawnBurst(tipPt.x, tipPt.y, scale.notes[bestIdx].color, 14);
+            }
+          } else {
+            // Release only when active finger exceeds releaseThresh
+            if (ratios[currentActive] > releaseThresh) {
+              state.activeTapFinger[hIdx] = -1;
+            }
+          }
+
+          // Draw on-canvas fingertip rings + live proximity laser from Thumb(4) to closest finger
+          const thumbPt = a.pts[4];
+          const closestPt = a.pts[TAP_FINGER_TIPS[bestIdx]];
+          const closeness = Math.max(0, Math.min(1, 1 - (bestRatio - triggerThresh) / 0.55));
+
+          ctx.save();
+          // Proximity laser line
+          ctx.beginPath();
+          ctx.moveTo(thumbPt.x, thumbPt.y);
+          ctx.lineTo(closestPt.x, closestPt.y);
+          ctx.strokeStyle = scale.notes[bestIdx].color;
+          ctx.globalAlpha = 0.25 + closeness * 0.75;
+          ctx.lineWidth = 1.5 + closeness * 3.5;
+          ctx.shadowColor = scale.notes[bestIdx].color;
+          ctx.shadowBlur = 12 * closeness;
+          ctx.stroke();
+
+          // Glowing fingertip rings & labels (I:D4, M:F4, R:A4, P:C5)
+          for (let f = 0; f < 4; f++) {
+            const pt = a.pts[TAP_FINGER_TIPS[f]];
+            const note = scale.notes[f];
+            const isTriggered = state.activeTapFinger[hIdx] === f;
+            const r = isTriggered ? 18 : 13;
+
+            ctx.globalAlpha = 1;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = isTriggered ? note.color : "rgba(10, 15, 28, 0.75)";
+            ctx.fill();
+            ctx.strokeStyle = note.color;
+            ctx.lineWidth = isTriggered ? 3 : 1.8;
+            ctx.shadowColor = note.color;
+            ctx.shadowBlur = isTriggered ? 20 : 8;
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = isTriggered ? "#070b14" : "#ffffff";
+            ctx.font = "700 10px JetBrains Mono, monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(`${TAP_FINGER_INITIALS[f]}:${note.label}`, pt.x, pt.y - r - 8);
+          }
+          ctx.restore();
+        }
+
+        // Update Sidebar Live Finger Proximity Meter (from primary hand)
+        const primary = analyses[0];
+        const threshPct = Math.max(5, Math.min(95, (1 - triggerThresh) * 100));
+        document.querySelectorAll(".prox-thresh").forEach((el) => el.style.left = `${threshPct}%`);
+
+        for (let f = 0; f < 4; f++) {
+          const bar = document.getElementById(`proxBar${f}`);
+          const val = document.getElementById(`proxVal${f}`);
+          if (primary) {
+            const ratio = primary.fingerRatios[f];
+            const pct = Math.max(0, Math.min(100, (1 - ratio) * 100));
+            bar.style.width = `${pct.toFixed(0)}%`;
+            const isTrig = state.activeTapFinger[0] === f;
+            val.textContent = isTrig ? "TRIGGERED" : ratio.toFixed(2);
+            val.className = isTrig ? "font-mono text-[10px] font-bold text-emerald-400" : "font-mono text-[10px] text-slate-400";
+          } else {
+            bar.style.width = "0%";
+            val.textContent = "—";
+          }
+        }
+      }
+
+      // 2. Air Piano Keys Overlay (8 Floating Translucent Neon Keys)
+      if (state.airPianoOn) {
+        const keyCount = AIR_PIANO_KEYS.length;
+        const margin = w * 0.06;
+        const gap = 8;
+        const keyW = (w - margin * 2 - gap * (keyCount - 1)) / keyCount;
+        const keyH = Math.max(66, h * 0.14);
+        const keyY = h - keyH - 16;
+
+        // Check if any hand's Index fingertip (8) dips into a key
+        for (let hIdx = 0; hIdx < analyses.length; hIdx++) {
+          const tip = analyses[hIdx].pts[8];
+          let hitKey = -1;
+          if (tip.y >= keyY && tip.y <= keyY + keyH) {
+            for (let k = 0; k < keyCount; k++) {
+              const kx = margin + k * (keyW + gap);
+              if (tip.x >= kx && tip.x <= kx + keyW) { hitKey = k; break; }
+            }
+          }
+          if (hitKey !== -1 && hitKey !== state.prevPianoKey[hIdx]) {
+            playPianoFrequency(AIR_PIANO_KEYS[hitKey].freq);
+            state.pianoGlow[hitKey] = 1.0;
+          }
+          state.prevPianoKey[hIdx] = hitKey;
+        }
+
+        ctx.save();
+        for (let k = 0; k < keyCount; k++) {
+          const key = AIR_PIANO_KEYS[k];
+          state.pianoGlow[k] = Math.max(0, state.pianoGlow[k] - 0.04);
+          const kx = margin + k * (keyW + gap);
+
+          ctx.fillStyle = state.pianoGlow[k] > 0.05 ? key.color : "rgba(15, 23, 42, 0.72)";
+          ctx.globalAlpha = state.pianoGlow[k] > 0.05 ? 0.35 + state.pianoGlow[k] * 0.55 : 0.85;
+          ctx.strokeStyle = key.color;
+          ctx.lineWidth = state.pianoGlow[k] > 0.05 ? 3 : 1.5;
+          ctx.shadowColor = key.color;
+          ctx.shadowBlur = state.pianoGlow[k] * 20;
+          ctx.beginPath();
+          ctx.roundRect(kx, keyY, keyW, keyH, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.globalAlpha = 1;
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 12px JetBrains Mono, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(key.label, kx + keyW / 2, keyY + keyH / 2 + 4);
+        }
+        ctx.restore();
+      }
+
+      // 3. Theremin Mode
+      updateTheremin(hands);
+
+      // 4. Live FFT Frequency Spectrum Visualizer along bottom
+      if (state.analyser) {
+        const data = new Uint8Array(state.analyser.frequencyBinCount);
+        state.analyser.getByteFrequencyData(data);
+        const barW = w / data.length;
+        ctx.save();
+        for (let i = 0; i < data.length; i++) {
+          const val = data[i] / 255;
+          const barH = val * h * 0.22;
+          ctx.fillStyle = `hsla(${185 + i * 2.2}, 95%, 60%, 0.6)`;
+          ctx.fillRect(i * barW, h - barH, barW - 2, barH);
+        }
+        ctx.restore();
+      }
+
+      // 5. Tap Ripple Rings
+      ctx.save();
+      for (let i = state.synthRipples.length - 1; i >= 0; i--) {
+        const r = state.synthRipples[i];
+        r.r += 4.2;
+        r.life -= 0.04;
+        if (r.life <= 0) { state.synthRipples.splice(i, 1); continue; }
+        ctx.globalAlpha = r.life;
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 11. MODE 4: NEON SLICER (SWEPT LINE-SEGMENT COLLISION)
+    // =========================================================================
+    function distPointToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    function startSlicerGame() {
+      ensureAudioContext();
+      const g = state.slicer;
+      g.running = true;
+      g.score = 0;
+      g.combo = 1;
+      g.comboTimer = 0;
+      g.lives = 3;
+      g.orbs = [];
+      g.spawnTimer = 0;
+      g.bladeTrail = [];
+      g.prevTip = [null, null];
+      document.getElementById("slicerOverlay").classList.add("hidden");
+      updateSlicerHUD();
+    }
+
+    function endSlicerGame() {
+      const g = state.slicer;
+      g.running = false;
+      if (g.score > g.highScore) {
+        g.highScore = g.score;
+        localStorage.setItem("handtrack_slicer_best", String(g.highScore));
+      }
+      document.getElementById("slicerOverlayTitle").textContent = "Game Over";
+      document.getElementById("slicerOverlayDesc").textContent = "Great run! Ready to beat your high score?";
+      document.getElementById("slicerScoreSummary").classList.remove("hidden");
+      document.getElementById("slicerFinalScore").textContent = String(g.score);
+      document.getElementById("slicerBestScore").textContent = String(g.highScore);
+      document.getElementById("startSlicerBtn").textContent = "Play Again";
+      document.getElementById("slicerOverlay").classList.remove("hidden");
+      updateSlicerHUD();
+    }
+
+    function updateSlicerHUD() {
+      const g = state.slicer;
+      document.getElementById("sidebarSlicerScore").textContent = String(g.score);
+      document.getElementById("sidebarSlicerCombo").textContent = `x${g.combo}`;
+      document.getElementById("sidebarSlicerLives").textContent = "♥".repeat(Math.max(0, g.lives)) || "—";
+      document.getElementById("sidebarBestScore").textContent = String(g.highScore);
+    }
+
+    function handleNeonSlicer(analyses, w, h, now) {
+      const g = state.slicer;
+      if (!g.running) return;
+
+      if (now > g.spawnTimer) {
+        const roll = Math.random();
+        const type = roll < 0.16 ? "bomb" : roll < 0.30 ? "bonus" : "orb";
+        const colors = ["#22d3ee", "#a855f7", "#4ade80", "#f472b6"];
+        g.orbs.push({
+          x: w * (0.15 + Math.random() * 0.7),
+          y: h + 30,
+          vx: (Math.random() - 0.5) * (w * 0.006),
+          vy: -(h * (0.021 + Math.random() * 0.008)),
+          r: type === "bonus" ? 22 : 28,
+          type,
+          color: type === "bomb" ? "#f43f5e" : type === "bonus" ? "#fbbf24" : colors[Math.floor(Math.random() * colors.length)]
+        });
+        g.spawnTimer = now + Math.max(420, 1050 - g.score * 4);
+      }
+
+      // Build swept blade line segments for fast-swipe reliability
+      const segments = [];
+      for (let i = 0; i < analyses.length; i++) {
+        const pt = analyses[i].pts[8];
+        g.bladeTrail.push({ x: pt.x, y: pt.y, t: now });
+        if (g.prevTip[i]) {
+          const spd = distPx(pt, g.prevTip[i]);
+          if (spd > 5) segments.push({ x1: g.prevTip[i].x, y1: g.prevTip[i].y, x2: pt.x, y2: pt.y });
+        }
+        g.prevTip[i] = pt;
+      }
+
+      if (g.combo > 1 && now > g.comboTimer) { g.combo = 1; updateSlicerHUD(); }
+
+      while (g.bladeTrail.length > 0 && now - g.bladeTrail[0].t > 160) g.bladeTrail.shift();
+      if (g.bladeTrail.length > 1) {
+        ctx.save();
+        ctx.lineCap = "round";
+        for (let i = 1; i < g.bladeTrail.length; i++) {
+          const p = i / g.bladeTrail.length;
+          ctx.beginPath();
+          ctx.strokeStyle = "#ffffff";
+          ctx.shadowColor = "#22d3ee";
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = p * 9;
+          ctx.globalAlpha = p;
+          ctx.moveTo(g.bladeTrail[i - 1].x, g.bladeTrail[i - 1].y);
+          ctx.lineTo(g.bladeTrail[i].x, g.bladeTrail[i].y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      const gravity = h * 0.00045;
+      ctx.save();
+      for (let i = g.orbs.length - 1; i >= 0; i--) {
+        const o = g.orbs[i];
+        o.x += o.vx;
+        o.y += o.vy;
+        o.vy += gravity;
+
+        let sliced = false;
+        for (const seg of segments) {
+          if (distPointToSegment(o.x, o.y, seg.x1, seg.y1, seg.x2, seg.y2) < o.r + 18) {
+            sliced = true;
+            break;
+          }
+        }
+
+        if (sliced) {
+          if (o.type === "bomb") {
+            playSlicerSound("bomb");
+            spawnBurst(o.x, o.y, "#f43f5e", 28);
+            g.lives--;
+            g.combo = 1;
+            updateSlicerHUD();
+            if (g.lives <= 0) endSlicerGame();
+          } else {
+            playSlicerSound(o.type === "bonus" ? "bonus" : "slice");
+            spawnBurst(o.x, o.y, o.color, 18);
+            g.score += (o.type === "bonus" ? 30 : 10) * g.combo;
+            g.combo = Math.min(5, g.combo + 1);
+            g.comboTimer = now + 1500;
+            updateSlicerHUD();
+          }
+          g.orbs.splice(i, 1);
+          continue;
+        }
+
+        if (o.y > h + 60 && o.vy > 0) { g.orbs.splice(i, 1); continue; }
+
+        ctx.shadowColor = o.color;
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = o.color;
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 16px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(o.type === "bomb" ? "✕" : o.type === "bonus" ? "★" : "●", o.x, o.y);
+      }
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "rgba(10, 15, 28, 0.78)";
+      ctx.beginPath();
+      ctx.roundRect(w / 2 - 125, 12, 250, 34, 10);
+      ctx.fill();
+      ctx.fillStyle = "#22d3ee";
+      ctx.font = "700 13px JetBrains Mono, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`SCORE ${g.score}  |  x${g.combo}  |  ${"♥".repeat(Math.max(0, g.lives))}`, w / 2, 33);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 12. BACKGROUND (COVER PROJECTION), TRAILS & 21-POINT SKELETON
+    // =========================================================================
+    function drawBackgroundAndSetProjection(w, h) {
+      if (state.darkMode || !state.cameraActive || video.readyState < 2 || state.isPlayingReplay) {
+        state.proj = { drawX: 0, drawY: 0, drawW: w, drawH: h };
+        ctx.fillStyle = "#050811";
+        ctx.fillRect(0, 0, w, h);
+        const grid = Math.max(32, Math.floor(w / 24));
+        ctx.strokeStyle = "rgba(34, 211, 238, 0.07)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += grid) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+        for (let y = 0; y <= h; y += grid) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+        ctx.stroke();
+        return;
+      }
+
+      const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+      const vAspect = vw / vh, cAspect = w / h;
+      let drawW = w, drawH = h, drawX = 0, drawY = 0;
+      if (cAspect > vAspect) { drawH = w / vAspect; drawY = (h - drawH) / 2; }
+      else { drawW = h * vAspect; drawX = (w - drawW) / 2; }
+
+      state.proj = { drawX, drawY, drawW, drawH };
+
+      ctx.save();
+      if (state.mirrorView) {
+        ctx.translate(drawX + drawW, drawY);
+        ctx.scale(-1, 1);
+        ctx.drawImage(video, 0, 0, drawW, drawH);
+      } else {
+        ctx.drawImage(video, drawX, drawY, drawW, drawH);
+      }
+      ctx.restore();
+    }
+
+    function updateAndDrawTrails(analyses, now) {
+      if (!(state.appMode === "fx" && state.showTrails)) {
+        state.trails = [[], []];
+        return;
+      }
+      const maxAge = 380;
+      for (let hIdx = 0; hIdx < 2; hIdx++) {
+        if (!state.trails[hIdx] || state.trails[hIdx].length !== 5) state.trails[hIdx] = [[],[],[],[],[]];
+        const a = analyses[hIdx];
+        for (let f = 0; f < 5; f++) {
+          const trail = state.trails[hIdx][f];
+          if (a) {
+            const pt = a.pts[FINGERTIPS[f]];
+            trail.push({ x: pt.x, y: pt.y, t: now });
+          }
+          while (trail.length > 0 && now - trail[0].t > maxAge) trail.shift();
+          if (trail.length < 2) continue;
+
+          const col = state.stylePreset === "fingers" ? getLandmarkFingerColor(FINGERTIPS[f])
+            : state.stylePreset === "neon" ? (f % 2 === 0 ? "#22d3ee" : "#f43f5e")
+            : state.stylePreset === "wireframe" ? "#fbbf24" : "#00ff66";
+
+          ctx.save();
+          ctx.lineCap = "round";
+          for (let i = 1; i < trail.length; i++) {
+            const p = i / trail.length;
+            ctx.beginPath();
+            ctx.strokeStyle = col;
+            ctx.globalAlpha = p * 0.8;
+            ctx.lineWidth = Math.max(2, p * 7);
+            ctx.shadowColor = col;
+            ctx.shadowBlur = 10;
+            ctx.moveTo(trail[i - 1].x, trail[i - 1].y);
+            ctx.lineTo(trail[i].x, trail[i].y);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawHandSkeleton(lm, analysis, w) {
+      const pts = analysis.pts;
+      const preset = state.stylePreset;
+
+      // 3D Depth Scaling using MediaPipe z-depth + apparent palm size
+      const avgZ = lm[9]?.z || 0;
+      const zBoost = Math.max(0.75, Math.min(1.6, 1 - avgZ * 3.5));
+      const depthMult = (state.appMode === "fx" && state.depthScale)
+        ? Math.max(0.75, Math.min(1.9, (analysis.palmSize / (w * 0.14)) * zBoost))
+        : 1.0;
+
+      const lineW = Math.max(2.2, w * 0.003) * depthMult;
+      const dotR = Math.max(3.8, w * 0.005) * depthMult;
+
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      for (const [a, b] of HAND_CONNECTIONS) {
+        const pA = pts[a], pB = pts[b];
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y);
+        ctx.lineTo(pB.x, pB.y);
+
+        if (preset === "classic") {
+          ctx.strokeStyle = "#00ff66";
+          ctx.lineWidth = lineW;
+          ctx.shadowBlur = 0;
+        } else if (preset === "neon") {
+          const g = ctx.createLinearGradient(pA.x, pA.y, pB.x, pB.y);
+          g.addColorStop(0, "#22d3ee");
+          g.addColorStop(1, "#f43f5e");
+          ctx.strokeStyle = g;
+          ctx.lineWidth = lineW * 1.1;
+          ctx.shadowColor = "#22d3ee";
+          ctx.shadowBlur = 14 * depthMult;
+        } else if (preset === "fingers") {
+          const c = getConnectionFingerColor(a, b);
+          ctx.strokeStyle = c;
+          ctx.lineWidth = lineW * 1.1;
+          ctx.shadowColor = c;
+          ctx.shadowBlur = 8 * depthMult;
+        } else {
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+          ctx.lineWidth = Math.max(1.6, lineW * 0.72);
+          ctx.shadowColor = "#fbbf24";
+          ctx.shadowBlur = 6 * depthMult;
+        }
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const isTip = FINGERTIPS.includes(i);
+        ctx.beginPath();
+
+        if (preset === "classic") {
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#ff3355";
+          ctx.arc(p.x, p.y, isTip ? dotR * 1.15 : dotR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        } else if (preset === "neon") {
+          const col = isTip ? "#f43f5e" : "#22d3ee";
+          ctx.fillStyle = "#ffffff";
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 14 * depthMult;
+          ctx.arc(p.x, p.y, isTip ? dotR * 1.1 : dotR * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else if (preset === "fingers") {
+          const col = getLandmarkFingerColor(i);
+          ctx.fillStyle = col;
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 8 * depthMult;
+          ctx.arc(p.x, p.y, isTip ? dotR * 1.15 : dotR * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const r = isTip ? dotR * 1.2 : dotR * 0.85;
+          ctx.fillStyle = "#070b14";
+          ctx.strokeStyle = "#fbbf24";
+          ctx.lineWidth = 1.8;
+          ctx.shadowColor = "#fbbf24";
+          ctx.shadowBlur = 8;
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          if (isTip) {
+            ctx.beginPath();
+            const tk = r + 5;
+            ctx.moveTo(p.x - tk, p.y); ctx.lineTo(p.x - r - 1, p.y);
+            ctx.moveTo(p.x + r + 1, p.y); ctx.lineTo(p.x + tk, p.y);
+            ctx.moveTo(p.x, p.y - tk); ctx.lineTo(p.x, p.y - r - 1);
+            ctx.moveTo(p.x, p.y + r + 1); ctx.lineTo(p.x, p.y + tk);
+            ctx.stroke();
+          }
+        }
+
+        if (state.showIndices) {
+          ctx.shadowBlur = 0;
+          ctx.font = `700 ${Math.max(10, Math.floor(w * 0.011))}px JetBrains Mono, monospace`;
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = "rgba(0,0,0,0.85)";
+          ctx.lineWidth = 3;
+          ctx.strokeText(String(i), p.x + dotR + 3, p.y + 4);
+          ctx.fillText(String(i), p.x + dotR + 3, p.y + 4);
+        }
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 13. MAIN RENDER LOOP (MONOTONIC TIMESTAMP GUARD)
+    // =========================================================================
+    function renderLoop(now) {
+      resizeCanvases();
+      const w = canvas.width, h = canvas.height;
+
+      // FPS counter
+      state.fpsFrames++;
+      if (now - state.fpsLastTime >= 500) {
+        state.currentFps = Math.round((state.fpsFrames * 1000) / (now - state.fpsLastTime));
+        document.getElementById("hudFpsBadge").textContent = `${state.currentFps} FPS`;
+        state.fpsFrames = 0;
+        state.fpsLastTime = now;
+      }
+
+      if (state.isRecordingVideo) {
+        const sec = Math.floor((now - state.videoRecStart) / 1000);
+        document.getElementById("recTimer").textContent = `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+      }
+
+      // 1. Draw Background & Compute Cover Projection
+      drawBackgroundAndSetProjection(w, h);
+
+      // 2. Acquire Landmarks
+      let rawLandmarks = [];
+      let handednessList = [];
+
+      if (state.isPlayingReplay && state.recordedSkelFrames.length > 0) {
+        const frames = state.recordedSkelFrames;
+        const duration = Math.max(1, frames[frames.length - 1].t);
+        const elapsed = (now - state.replayStartTime) % duration;
+        let frame = frames[0];
+        for (let i = 0; i < frames.length; i++) {
+          if (frames[i].t <= elapsed) frame = frames[i];
+          else break;
+        }
+        rawLandmarks = frame.landmarks;
+        handednessList = frame.handedness;
+      } else if (state.cameraActive && state.handLandmarker && video.readyState >= 2 && video.videoWidth > 0) {
+        if (video.currentTime !== state.lastVideoTime) {
+          state.lastVideoTime = video.currentTime;
+          const ts = Math.max(performance.now(), state.lastTimestamp + 1);
+          state.lastTimestamp = ts;
+          try {
+            const res = state.handLandmarker.detectForVideo(video, ts);
+            rawLandmarks = res.landmarks || [];
+            handednessList = res.handedness || [];
+          } catch (err) {
+            console.warn("Frame detection skipped:", err);
+          }
+        } else {
+          rawLandmarks = state.smoothedHands;
+        }
+      } else if (state.demoMode) {
+        const demoRes = generateDemoHands(now);
+        rawLandmarks = demoRes.landmarks;
+        handednessList = demoRes.handedness;
+      }
+
+      const hands = applySmoothing(rawLandmarks);
+
+      // Record Skeleton Frames (15s max)
+      if (state.isRecordingSkel) {
+        const elapsed = now - state.skelRecStart;
+        document.getElementById("skelRecTimer").textContent = `${(elapsed / 1000).toFixed(1)}s`;
+        state.recordedSkelFrames.push({
+          t: elapsed,
+          landmarks: hands.map((h) => h.map((p) => ({ x: p.x, y: p.y, z: p.z }))),
+          handedness: handednessList
+        });
+        document.getElementById("replayFramesBadge").textContent = `${state.recordedSkelFrames.length} frames`;
+        if (elapsed >= 15000) stopSkeletonCapture();
+      }
+
+      // 3. Analyze Hands in Pixel Space
+      const analyses = hands.map((lm, i) => {
+        const label = handednessList[i]?.[0]?.categoryName || (i === 0 ? "Right" : "Left");
+        return analyzeHand(lm, label);
+      });
+
+      // 4. Mode-Specific Processing
+      if (state.appMode === "fx") {
+        drawTwoHandEnergyCore(analyses, w, now);
+        updateAndDrawTrails(analyses, now);
+        if (state.particleBursts) {
+          for (let i = 0; i < analyses.length; i++) {
+            const isPinch = analyses[i].isPinch;
+            if (isPinch && !state.prevPinch[i]) {
+              spawnBurst(analyses[i].pts[8].x, analyses[i].pts[8].y, i === 0 ? "#22d3ee" : "#f43f5e", 22);
+            }
+            state.prevPinch[i] = isPinch;
+          }
+        }
+      } else if (state.appMode === "canvas") {
+        handleAirCanvas(analyses, w, h, now);
+      } else if (state.appMode === "synth") {
+        handleAirSynth(hands, analyses, w, h, now);
+      } else if (state.appMode === "slicer") {
+        handleNeonSlicer(analyses, w, h, now);
+      }
+
+      // 5. Particles & Shockwaves
+      updateAndDrawParticles();
+
+      // 6. Draw 21-Point Hand Skeletons
+      for (let i = 0; i < hands.length; i++) {
+        drawHandSkeleton(hands[i], analyses[i], w);
+      }
+
+      // 7. Update Live Telemetry HUD
+      document.getElementById("statHands").textContent = String(analyses.length);
+      document.getElementById("statFingers").textContent = String(analyses.reduce((s, a) => s + a.count, 0));
+      document.getElementById("statHandedness").textContent = analyses.length
+        ? analyses.map((a) => `${a.label} (${a.count})`).join(" · ")
+        : "—";
+
+      const hudOverlay = document.getElementById("hudOverlay");
+      hudOverlay.classList.toggle("hidden", !state.showHud);
+      if (state.showHud) {
+        document.getElementById("gesturePills").innerHTML = analyses.length
+          ? analyses.map((a) => `
+              <div class="px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-cyan-500/40 text-[11px] font-semibold text-cyan-200 shadow-lg flex items-center gap-1.5">
+                <span class="text-[10px] font-mono text-slate-400">${a.label[0]}</span>
+                <span>${a.gesture}</span>
+              </div>`).join("")
+          : `<div class="px-2.5 py-1 rounded-full bg-slate-950/80 border border-slate-700/70 text-[11px] text-slate-400">No Hand</div>`;
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // =========================================================================
+    // 14. RECORDER (SAFE MIME FALLBACK) & REPLAY CONTROLS
+    // =========================================================================
+    function pickSupportedVideoMime() {
+      const candidates = [
+        { mime: "video/webm;codecs=vp9", ext: "webm" },
+        { mime: "video/webm;codecs=vp8", ext: "webm" },
+        { mime: "video/webm", ext: "webm" },
+        { mime: "video/mp4", ext: "mp4" }
+      ];
+      for (const c of candidates) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(c.mime)) return c;
+      }
+      return { mime: "", ext: "webm" };
+    }
+
+    function toggleVideoRecording() {
+      const btnLabel = document.getElementById("recordVideoLabel");
+      const recInd = document.getElementById("recIndicator");
+
+      if (!state.isRecordingVideo) {
+        try {
+          const stream = canvas.captureStream(30);
+          const chosen = pickSupportedVideoMime();
+          state.videoMimeExt = chosen.ext;
+          state.mediaRecorder = chosen.mime
+            ? new MediaRecorder(stream, { mimeType: chosen.mime })
+            : new MediaRecorder(stream);
+          state.recordedChunks = [];
+          state.mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) state.recordedChunks.push(e.data); };
+          state.mediaRecorder.onstop = () => {
+            const blob = new Blob(state.recordedChunks, { type: chosen.mime || "video/webm" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `handtrack-studio-v25-${Date.now()}.${state.videoMimeExt}`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Video downloaded (.${state.videoMimeExt})`);
+          };
+          state.mediaRecorder.start();
+          state.isRecordingVideo = true;
+          state.videoRecStart = performance.now();
+          btnLabel.textContent = "Stop & Save";
+          recInd.classList.remove("hidden");
+          showToast("Recording canvas video...");
+        } catch (err) {
+          showToast("Video recording not supported in this browser");
+        }
+      } else {
+        state.mediaRecorder?.stop();
+        state.isRecordingVideo = false;
+        btnLabel.textContent = "Record Video";
+        recInd.classList.add("hidden");
+      }
+    }
+
+    function stopSkeletonCapture() {
+      state.isRecordingSkel = false;
+      document.getElementById("recordSkelBtn").textContent = "Capture Motion";
+      const playBtn = document.getElementById("playReplayBtn");
+      if (state.recordedSkelFrames.length > 5) {
+        playBtn.disabled = false;
+        playBtn.className = "py-2 px-2.5 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/40 transition cursor-pointer";
+        showToast(`Captured ${state.recordedSkelFrames.length} motion frames`);
+      }
+    }
+
+    function updateSynthNoteLabels() {
+      const scale = SYNTH_SCALES[state.synthScale] || SYNTH_SCALES.cyber;
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`noteLbl${i}`).textContent = scale.notes[i].label;
+      }
+    }
+
+    function triggerDemoFingerTap(fingerIdx) {
+      ensureAudioContext();
+      playSynthFingerNote(fingerIdx, false);
+      state.demo.tapFinger = fingerIdx;
+      state.demo.tapReleaseTime = performance.now() + 260;
+    }
+
+    // =========================================================================
+    // 15. EVENT LISTENERS
+    // =========================================================================
+    const MODE_NAMES = { fx: "Studio FX", canvas: "Air Canvas Pro", synth: "Air Synth", slicer: "Neon Slicer" };
+    document.querySelectorAll(".mode-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        state.appMode = tab.dataset.mode;
+        document.getElementById("statActiveMode").textContent = MODE_NAMES[state.appMode];
+
+        document.querySelectorAll(".mode-tab").forEach((t) => {
+          const active = t.dataset.mode === state.appMode;
+          t.className = active
+            ? "mode-tab flex-1 lg:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-gradient-to-r from-cyan-500/25 to-violet-500/25 text-cyan-200 border border-cyan-400/40 cursor-pointer"
+            : "mode-tab flex-1 lg:flex-none whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer";
+        });
+
+        document.querySelectorAll(".mode-panel").forEach((p) => p.classList.add("hidden"));
+        document.getElementById(`panel-${state.appMode}`).classList.remove("hidden");
+        document.getElementById("slicerOverlay").classList.toggle("hidden", !(state.appMode === "slicer" && !state.slicer.running));
+        if (state.appMode === "synth") ensureAudioContext();
+      });
+    });
+
+    document.getElementById("cameraBtn").addEventListener("click", () => state.cameraActive ? stopCamera() : startCamera());
+    document.getElementById("demoToggleBtn").addEventListener("click", () => {
+      if (state.cameraActive) stopCamera();
+      state.isPlayingReplay = false;
+      state.demoMode = !state.demoMode;
+      updateSourceUI();
+    });
+    document.getElementById("twoHandDemoToggle").addEventListener("change", (e) => { state.twoHandDemo = e.target.checked; updateSourceUI(); });
+    document.getElementById("dismissErrorBtn").addEventListener("click", hideError);
+    document.getElementById("dismissFileBannerBtn").addEventListener("click", () => document.getElementById("fileProtocolBanner").classList.add("hidden"));
+    document.getElementById("toggleSidebarBtn").addEventListener("click", () => document.getElementById("controlSidebar").classList.toggle("hidden"));
+
+    document.querySelectorAll(".style-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.stylePreset = btn.dataset.style;
+        document.querySelectorAll(".style-btn").forEach((b) => {
+          const active = b.dataset.style === state.stylePreset;
+          b.className = active
+            ? "style-btn text-left p-2 rounded-xl border border-cyan-400/60 bg-cyan-500/10 transition cursor-pointer"
+            : "style-btn text-left p-2 rounded-xl border border-studio-border bg-studio-card hover:border-slate-500 transition cursor-pointer";
+        });
+      });
+    });
+
+    document.getElementById("darkModeToggle").addEventListener("change", (e) => state.darkMode = e.target.checked);
+    document.getElementById("mirrorToggle").addEventListener("change", (e) => state.mirrorView = e.target.checked);
+    document.getElementById("indicesToggle").addEventListener("change", (e) => state.showIndices = e.target.checked);
+    document.getElementById("hudToggle").addEventListener("change", (e) => state.showHud = e.target.checked);
+    document.getElementById("smoothingSlider").addEventListener("input", (e) => {
+      state.smoothing = Number(e.target.value) / 100;
+      document.getElementById("smoothingValue").textContent = `${e.target.value}%`;
+    });
+
+    document.getElementById("energyOrbToggle").addEventListener("change", (e) => state.energyOrb = e.target.checked);
+    document.getElementById("depthScaleToggle").addEventListener("change", (e) => state.depthScale = e.target.checked);
+    document.getElementById("particlesToggle").addEventListener("change", (e) => state.particleBursts = e.target.checked);
+    document.getElementById("trailsToggle").addEventListener("change", (e) => state.showTrails = e.target.checked);
+
+    // Air Canvas Pro
+    document.getElementById("clearCanvasBtn").addEventListener("click", () => { drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height); showToast("Air Canvas cleared"); });
+    document.getElementById("exportArtBtn").addEventListener("click", () => {
+      const bg = document.getElementById("exportBgSelect").value;
+      const out = document.createElement("canvas");
+      out.width = drawCanvas.width; out.height = drawCanvas.height;
+      const octx = out.getContext("2d");
+      if (bg === "dark") { octx.fillStyle = "#070b14"; octx.fillRect(0, 0, out.width, out.height); }
+      octx.drawImage(drawCanvas, 0, 0);
+      const a = document.createElement("a");
+      a.download = `handtrack-artwork-${Date.now()}.png`;
+      a.href = out.toDataURL("image/png");
+      a.click();
+      showToast("Artwork exported as PNG");
+    });
+
+    // Air Synth Pro Controls
+    document.getElementById("audioBadgeBtn").addEventListener("click", () => { ensureAudioContext(); playSynthFingerNote(0); showToast("Web Audio unlocked"); });
+    document.getElementById("testAudioBtn").addEventListener("click", () => {
+      ensureAudioContext();
+      [0, 1, 2, 3].forEach((f, idx) => setTimeout(() => playSynthFingerNote(f), idx * 120));
+      showToast("Testing Air Synth arpeggio...");
+    });
+    document.getElementById("synthScaleSelect").addEventListener("change", (e) => { state.synthScale = e.target.value; updateSynthNoteLabels(); });
+    document.getElementById("fingerTapToggle").addEventListener("change", (e) => state.fingerTapOn = e.target.checked);
+    document.getElementById("airPianoToggle").addEventListener("change", (e) => state.airPianoOn = e.target.checked);
+    document.getElementById("thereminToggle").addEventListener("change", (e) => { ensureAudioContext(); state.thereminOn = e.target.checked; });
+    document.getElementById("tapSensSlider").addEventListener("input", (e) => {
+      state.tapThreshold = Number(e.target.value) / 100;
+      document.getElementById("tapSensValue").textContent = state.tapThreshold.toFixed(2);
+    });
+    document.querySelectorAll(".prox-row").forEach((row) => {
+      row.addEventListener("click", () => triggerDemoFingerTap(Number(row.dataset.finger)));
+    });
+
+    // Neon Slicer
+    document.getElementById("startSlicerBtn").addEventListener("click", startSlicerGame);
+    document.getElementById("sidebarRestartSlicerBtn").addEventListener("click", startSlicerGame);
+
+    // Recorder & Replay
+    document.getElementById("recordVideoBtn").addEventListener("click", toggleVideoRecording);
+    document.getElementById("snapshotBtn").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.download = `handtrack-snapshot-${Date.now()}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      showToast("Snapshot PNG saved");
+    });
+
+    document.getElementById("recordSkelBtn").addEventListener("click", () => {
+      if (!state.isRecordingSkel) {
+        state.isPlayingReplay = false;
+        state.recordedSkelFrames = [];
+        state.isRecordingSkel = true;
+        state.skelRecStart = performance.now();
+        document.getElementById("recordSkelBtn").textContent = "Stop Capture";
+        updateSourceUI();
+        showToast("Capturing hand skeleton (15s max)...");
+      } else {
+        stopSkeletonCapture();
+      }
+    });
+
+    document.getElementById("playReplayBtn").addEventListener("click", () => {
+      if (state.recordedSkelFrames.length < 2) return;
+      state.isPlayingReplay = !state.isPlayingReplay;
+      if (state.isPlayingReplay) {
+        state.replayStartTime = performance.now();
+        document.getElementById("playReplayBtn").textContent = "Stop Replay";
+        showToast("Looping recorded skeleton motion");
+      } else {
+        document.getElementById("playReplayBtn").textContent = "Play Replay";
+      }
+      updateSourceUI();
+    });
+
+    // Demo Pose & Pointer Controls
+    document.querySelectorAll(".demo-pose-btn").forEach((btn) => btn.addEventListener("click", () => setDemoPose(btn.dataset.pose)));
+
+    function updateDemoPointer(e) {
+      if (!state.demoMode) return;
+      const rect = canvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      state.demo.targetX = Math.max(0.08, Math.min(0.92, (cx - rect.left) / rect.width));
+      state.demo.targetY = Math.max(0.10, Math.min(0.92, (cy - rect.top) / rect.height));
+    }
+
+    canvas.addEventListener("mousemove", updateDemoPointer);
+    canvas.addEventListener("mousedown", (e) => {
+      if (!state.demoMode) return;
+      updateDemoPointer(e);
+      const rect = canvas.getBoundingClientRect();
+      const px = ((e.clientX - rect.left) / rect.width) * canvas.width;
+      const py = ((e.clientY - rect.top) / rect.height) * canvas.height;
+      if (state.appMode === "canvas") {
+        for (const btn of state.toolbarButtons) {
+          if (Math.hypot(px - btn.cx, py - btn.cy) < btn.r + 6) { triggerToolbarItem(btn); return; }
+        }
+      }
+      state.demo.isPointerDown = true;
+    });
+    window.addEventListener("mouseup", () => state.demo.isPointerDown = false);
+
+    canvas.addEventListener("touchstart", (e) => { if (!state.demoMode) return; updateDemoPointer(e); state.demo.isPointerDown = true; }, { passive: true });
+    canvas.addEventListener("touchmove", updateDemoPointer, { passive: true });
+    window.addEventListener("touchend", () => state.demo.isPointerDown = false);
+
+    window.addEventListener("keydown", (e) => {
+      if (state.appMode === "synth" && ["1", "2", "3", "4"].includes(e.key)) {
+        triggerDemoFingerTap(Number(e.key) - 1);
+      }
+    });
+
+    // Boot
+    updateSourceUI();
+    updateSlicerHUD();
+    updateSynthNoteLabels();
+    requestAnimationFrame(renderLoop);
+  </script>
+</body>
+</html>
